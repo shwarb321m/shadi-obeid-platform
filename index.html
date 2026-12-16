@@ -144,6 +144,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,la
 .soft{background:var(--soft)}
 .lead{color:var(--muted);margin:8px 0 24px;font-size:17px}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:820px;margin-inline:auto}
+.plans.plans3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1080px}
 .app-card{position:relative;background:linear-gradient(145deg,#102A45,#071525);border:1.5px solid rgba(56,189,248,.32);border-radius:24px;padding:10px;overflow:hidden;box-shadow:0 22px 52px rgba(5,14,24,.48);display:grid;place-items:center}
 .app-card img.t-cut{width:100%;height:auto;border-radius:16px;display:block;position:relative;z-index:2}
 .app-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(2,132,199,.18);border:1px solid rgba(56,189,248,.38);color:#BAE6FD;font-size:13.5px;font-weight:700;padding:6px 14px;border-radius:999px;margin-bottom:14px}
@@ -152,10 +153,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,la
 .plan{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 20px rgba(15,41,66,.05)}
 .plan.best{background:var(--board);color:var(--chalk);border-color:var(--blue);box-shadow:0 14px 34px rgba(15,41,66,.22)}
 .ribbon{position:absolute;top:16px;inset-inline-end:16px;background:var(--acc);color:var(--acc-ink);font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px}
+.ribbon-left{position:absolute;top:14px;left:14px;background:linear-gradient(135deg,#fc6c56,#e11d48);color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;box-shadow:0 6px 16px rgba(225,29,72,.35);z-index:2}
 .psub{color:var(--muted)}
 .plan.best .psub{color:color-mix(in srgb,var(--chalk) 70%,transparent)}
-.price{margin:8px 0}
-.price b{font:700 44px/1 'Readex Pro',sans-serif}
+.price{margin:10px 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.price b{font:700 38px/1.1 'Readex Pro',sans-serif}
+.price .old-pr{font:600 20px/1 'Readex Pro',sans-serif;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--acc);text-decoration-thickness:2.5px;opacity:.8}
+.plan.best .price .old-pr{color:rgba(248,250,252,.62)}
+.ltype-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.ltype-tabs button{border:1.5px solid var(--line);background:var(--card);color:var(--muted);padding:10px 18px;border-radius:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.15s}
+.ltype-tabs button[aria-selected=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card));color:var(--ink);box-shadow:0 4px 12px rgba(2,132,199,.12)}
+.lrow.soon-row{cursor:default;opacity:.8}
+.lrow.soon-row:hover .num{transform:none}
+.tag.soon{background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+.adm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.adm-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;align-content:start}
+.adm-card h3{margin:0;font-size:18px}
+.f-help{display:block;font-size:12.5px;font-weight:400;color:var(--muted);line-height:1.5;margin-top:2px}
+tr.is-hidden-l{opacity:.58;background:color-mix(in srgb,var(--muted) 6%,transparent)}
+tr.drag-over{outline:2px dashed var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.drag-h{cursor:grab;color:var(--muted);padding:2px 6px;user-select:none;font-size:16px;display:inline-flex;align-items:center}
 .plan ul{padding-inline-start:18px;margin:4px 0 18px;font-size:15px;flex:1}
 .plan li{margin-bottom:4px}
 .small{font-size:13px;color:var(--muted);margin-top:14px}
@@ -438,7 +455,7 @@ td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .dev-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;background:var(--soft);padding:2px 8px;border-radius:6px;color:var(--ink)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0c1714;color:#f3f0e6;padding:12px 20px;border-radius:12px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3);font-weight:600;max-width:calc(100% - 32px);text-align:center}
 .toast[hidden]{display:none}
-@media(max-width:1040px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1040px){.plans,.plans.plans3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:24px}.htxt p{font-size:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.brand small{display:none}}
 @media(max-width:760px){.nav{display:none}.acct{margin-inline-start:auto}.units{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.hide-sm{display:none}}
 @media(max-width:820px){
@@ -466,7 +483,7 @@ td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
   .sechead .tabs{width:100%}
   .sechead .tabs button{flex:1}
   .unit{padding:14px}
-  .plans{grid-template-columns:minmax(0,1fr)}
+  .plans,.plans.plans3{grid-template-columns:minmax(0,1fr)}
   .fgrid{grid-template-columns:minmax(0,1fr)}
   .rcard{grid-template-columns:auto minmax(0,1fr)}
   .ramt{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
@@ -598,9 +615,14 @@ let MAILER_URL = localStorage.getItem('SHADI_MAILER_URL_V4') || DEFAULT_MAILER_U
 const now = Date.now(), DAY = 864e5, HR = 36e5;
 const SUBJ = { math: 'التاريخ', phys: 'الجغرافيا' };
 const PLANS = [
-  { id: 'y1', n: 'مادة واحدة — كل السنة', sub: 'التاريخ أو الجغرافيا طوال العام الدراسي', mo: 12, both: false },
-  { id: 'y2', n: 'المادتان معًا — كل السنة', sub: 'التاريخ والجغرافيا معًا طوال العام الدراسي', mo: 12, both: true }
+  { id: 'sem_math', n: 'التاريخ لوحده', sub: 'اشتراك فصلي — يفتح كل فيديوهات الفهم والحفظ في التاريخ', mo: 6, subj: 'math', both: false },
+  { id: 'sem_phys', n: 'الجغرافيا لوحدها', sub: 'اشتراك فصلي — يفتح كل فيديوهات الفهم والحفظ في الجغرافيا', mo: 6, subj: 'phys', both: false },
+  { id: 'sem_both', n: 'المادتان معاً', sub: 'اشتراك فصلي شامل — التاريخ والجغرافيا (فهم + حفظ)', mo: 6, subj: 'both', both: true }
 ];
+const LEGACY_PLANS = {
+  y1: { id: 'y1', n: 'مادة واحدة (سابق)', sub: 'اشتراك سابق', mo: 12, subj: 'math', both: false },
+  y2: { id: 'y2', n: 'المادتان معاً (سابق)', sub: 'اشتراك سابق', mo: 12, subj: 'both', both: true }
+};
 const ST = { pending: 'بانتظار التأكيد', ok: 'مقبول', no: 'مرفوض' };
 
 /**
@@ -652,6 +674,7 @@ let L = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
 let S = {
   view: 'student',
   subj: 'math',
+  ltype: 'fahm',
   user: null,
   token: '',
   tab: 'home',
@@ -664,7 +687,14 @@ let S = {
   adminPhone: '0988765432',
   adminPass: 'shadi2026',
   currency: 'USD',
-  prices: { y1: 25, y2: 45 },
+  prices: { y1: 25, y2: 45, sem_math: 25, sem_phys: 25, sem_both: 45, sem_both_old: '' },
+  offer: { active: false, badge: 'عرض حتى نهاية السنة' },
+  contact: {
+    subWa: '',
+    subMsg: 'مرحباً، أريد الاشتراك في باقة {اسم الباقة}',
+    footerWa: '',
+    waBtnText: 'تواصل معنا عبر واتساب'
+  },
   wallets: [
     { n: 'شام كاش', v: '' }
   ],
@@ -675,8 +705,10 @@ let S = {
   codes: []
 };
 
+let adminDirty = false;
+let dragLesIdx = null;
 // مسودة نموذج إضافة الدرس لحفظ ما يكتبه الأستاذ ومنع مسحه تحت أي ظرف حتى بعد تبديل التبويبات
-const draftL = { t: '', s: '', u: '', d: '', v: '', f: '', free: false };
+const draftL = { t: '', s: '', u: '', d: '', vf: '', vh: '', f: '', free: false };
 
 // تحويل الأرقام العربية والشرقية (٠-٩) إلى أرقام إنجليزية قياسية تلقائياً
 const toEn = s => String(s ?? '')
@@ -726,6 +758,8 @@ function dataSignature() {
     codes: S.codes,
     currency: S.currency,
     prices: S.prices,
+    offer: S.offer,
+    contact: S.contact,
     wallets: S.wallets,
     wa: S.wa,
     maxDevices: S.maxDevices
@@ -741,7 +775,7 @@ function isUserTypingInApp() {
     if (appEl && appEl.contains(ae)) return true;
   }
   // حماية إضافية: إذا كان هناك نص مكتوب في خانات إضافة الدرس لا نعيد بناء الواجهة بالخلفية
-  if (S.view === 'admin' && S.tab === 'les' && (draftL.t || draftL.u || draftL.d || draftL.v || draftL.f)) {
+  if (S.view === 'admin' && S.tab === 'les' && (draftL.t || draftL.u || draftL.d || draftL.vf || draftL.vh || draftL.f)) {
     return true;
   }
   return false;
@@ -763,39 +797,93 @@ function normalizeWallets(arr) {
   return [{ n: 'شام كاش', v: shamVal }];
 }
 
+function normalizeLessonObj(l) {
+  if (!l || typeof l !== 'object') return null;
+  const vf = (l.videoFahm !== undefined) ? String(l.videoFahm || '') : String(l.videoSource || '');
+  const vh = (l.videoHifz !== undefined) ? String(l.videoHifz || '') : '';
+  return Object.assign({}, l, {
+    videoFahm: vf,
+    videoHifz: vh,
+    videoSource: vf,
+    hidden: Boolean(l.hidden),
+    v: Number(l.v) || 0
+  });
+}
+
+function normalizeSettingsObj() {
+  if (S.currency !== 'SYP' && S.currency !== 'USD') S.currency = 'USD';
+  const pr = S.prices || {};
+  const y1 = Number(pr.y1 ?? pr.t1 ?? 25);
+  const y2 = Number(pr.y2 ?? pr.t2 ?? 45);
+  S.prices = {
+    y1,
+    y2,
+    sem_math: Number(pr.sem_math ?? y1),
+    sem_phys: Number(pr.sem_phys ?? y1),
+    sem_both: Number(pr.sem_both ?? y2),
+    sem_both_old: (pr.sem_both_old !== undefined && pr.sem_both_old !== null && String(pr.sem_both_old).trim() !== '') ? Number(pr.sem_both_old) : ''
+  };
+  const off = S.offer || {};
+  S.offer = {
+    active: Boolean(off.active),
+    badge: (typeof off.badge === 'string') ? off.badge : 'عرض حتى نهاية السنة'
+  };
+  const ct = S.contact || {};
+  const legacyWa = typeof S.wa === 'string' ? S.wa : '';
+  const footerWa = (typeof ct.footerWa === 'string') ? ct.footerWa : legacyWa;
+  const subWa = (typeof ct.subWa === 'string') ? ct.subWa : legacyWa;
+  S.contact = {
+    subWa,
+    subMsg: (typeof ct.subMsg === 'string' && ct.subMsg.trim()) ? ct.subMsg : 'مرحباً، أريد الاشتراك في باقة {اسم الباقة}',
+    footerWa,
+    waBtnText: (typeof ct.waBtnText === 'string' && ct.waBtnText.trim()) ? ct.waBtnText : 'تواصل معنا عبر واتساب'
+  };
+  S.wa = footerWa;
+  S.wallets = normalizeWallets(S.wallets);
+  if (S.ltype !== 'fahm' && S.ltype !== 'hifz') S.ltype = 'fahm';
+}
+
+function validateWaNumber(raw) {
+  const txt = toEn(raw || '').trim();
+  if (!txt) return { ok: true, formatted: '' };
+  const d = digits(txt);
+  if (d.length < 9 || d.length > 15) {
+    return { ok: false, error: 'رقم الواتساب غير صالح؛ يجب أن يحتوي على 9 إلى 15 رقماً (مثال: 09xxxxxxxx أو +9639xxxxxxxx).' };
+  }
+  return { ok: true, formatted: formatWaPhone(txt) };
+}
+
+function buildWaSubLink(planObj) {
+  const waNum = formatWaPhone((S.contact && S.contact.subWa) || '');
+  if (!waNum) return '';
+  const tpl = (S.contact && S.contact.subMsg) ? S.contact.subMsg : 'مرحباً، أريد الاشتراك في باقة {اسم الباقة}';
+  const pName = planObj ? planObj.n : 'الاشتراك الفصلي';
+  const msg = tpl.replace(/\{اسم الباقة\}/g, pName);
+  return `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
+    if (!raw) { normalizeSettingsObj(); return; }
     const parsed = JSON.parse(raw);
-    const needsSyncMigration = !parsed.sync || parsed.sync.version !== 2;
-    cloudDirty = Boolean(parsed.sync && parsed.sync.pending);
-    pendingAdminForce = Boolean(parsed.sync && parsed.sync.adminForce);
-    if (cloudDirty) mutationSeq++;
     if (parsed.L && (Array.isArray(parsed.L.math) || Array.isArray(parsed.L.phys))) {
       L = {
-        math: Array.isArray(parsed.L.math) ? parsed.L.math : [],
-        phys: Array.isArray(parsed.L.phys) ? parsed.L.phys : []
+        math: Array.isArray(parsed.L.math) ? parsed.L.math.map(normalizeLessonObj).filter(Boolean) : [],
+        phys: Array.isArray(parsed.L.phys) ? parsed.L.phys.map(normalizeLessonObj).filter(Boolean) : []
       };
     }
     if (parsed.S) {
       S = Object.assign(S, parsed.S);
-      if (S.currency !== 'SYP' && S.currency !== 'USD') S.currency = 'USD';
-      S.prices = { y1: Number(S.prices?.y1 ?? S.prices?.t1 ?? 25), y2: Number(S.prices?.y2 ?? S.prices?.t2 ?? 45) };
-      S.wallets = normalizeWallets(S.wallets);
+      normalizeSettingsObj();
       if (S.user && S.user.role !== 'admin') {
         const fresh = S.students.find(x => x.id === S.user.id);
         if (fresh) S.user = fresh;
-        // Older clients kept the signed-in user even after a failed save and an empty cloud pull.
-        // Recover that account once, before another pull can overwrite the legacy snapshot.
-        if (needsSyncMigration && S.user.role === 'student' && S.user.id && S.user.name && S.user.phone) {
-          if (!fresh) S.students.unshift(S.user);
-          cloudDirty = true;
-          mutationSeq++;
-        }
       }
+    } else {
+      normalizeSettingsObj();
     }
-  } catch (e) {}
+  } catch (e) { normalizeSettingsObj(); }
 }
 
 function getCloudPayload(adminForce = false) {
@@ -816,25 +904,25 @@ function applyCloudData(data) {
   const curView = S.view;
   const curTab  = S.tab;
   const curSubj = S.subj;
+  const curLtype = S.ltype;
   const curAs   = S.as;
   const curRf   = S.rf;
   const curQ    = S.q;
 
   if (data.L && (Array.isArray(data.L.math) || Array.isArray(data.L.phys))) {
     L = {
-      math: Array.isArray(data.L.math) ? data.L.math : [],
-      phys: Array.isArray(data.L.phys) ? data.L.phys : []
+      math: Array.isArray(data.L.math) ? data.L.math.map(normalizeLessonObj).filter(Boolean) : [],
+      phys: Array.isArray(data.L.phys) ? data.L.phys.map(normalizeLessonObj).filter(Boolean) : []
     };
   }
   if (data.S) {
     S = Object.assign(S, data.S);
-    if (S.currency !== 'SYP' && S.currency !== 'USD') S.currency = 'USD';
-    S.prices = { y1: Number(S.prices?.y1 ?? S.prices?.t1 ?? 25), y2: Number(S.prices?.y2 ?? S.prices?.t2 ?? 45) };
-      S.wallets = normalizeWallets(S.wallets);
+    normalizeSettingsObj();
   }
   S.view = curView;
   S.tab  = curTab;
   S.subj = curSubj;
+  S.ltype = curLtype;
   S.as   = curAs;
   S.rf   = curRf;
   S.q    = curQ;
@@ -1020,7 +1108,7 @@ async function callGasApi() {
 }
 
 let after = null, P = null, tick = null, wmT = null, wmObserver = null, ytPlayer = null;
-const sub = { plan: 'y1', subj: 'math', w: 0, tab: 'pay', file: null, txRef: '' };
+const sub = { plan: 'sem_math', subj: 'math', w: 0, tab: 'pay', file: null, txRef: '' };
 const $ = s => document.querySelector(s);
 const app = $('#app'), modal = $('#modal');
 
@@ -1054,12 +1142,13 @@ const ago = t => {
   return 'قبل ' + pl(Math.round(h / 24), 'يوم', 'يومين', 'أيام', 'يومًا');
 };
 const stu = id => S.students.find(s => s.id === id) || { name: 'طالب', phone: '' };
-const plan = id => PLANS.find(p => p.id === id) || (id === 'm2' || id === 't2' ? PLANS[1] : PLANS[0]);
+const plan = id => PLANS.find(p => p.id === id) || LEGACY_PLANS[id] || PLANS[0];
+const planPrice = id => Number(S.prices?.[id] ?? (id === 'sem_both' || id === 'y2' ? S.prices?.y2 : S.prices?.y1) ?? 25);
 const curSym = (c = S.currency) => c === 'SYP' ? 'ل.س' : '$';
 const fmtAmt = (v, c = S.currency) => Number(v || 0).toLocaleString('en-US') + ' ' + curSym(c);
 const active = (s, k) => !!(s && (s.role === 'admin' || (s.subs && s.subs[k] && s.subs[k] > Date.now())));
 const canWatch = (l, k) => l.free || active(S.user, k);
-const subjName = k => k === 'both' ? 'المادتان' : SUBJ[k];
+const subjName = k => k === 'both' ? 'المادتان معاً (التاريخ والجغرافيا)' : SUBJ[k] || k;
 const addM = (t, m) => { const d = new Date(t); d.setMonth(d.getMonth() + m); return d.getTime(); };
 
 function grant(s, subj, mo) {
@@ -1113,25 +1202,38 @@ function brandMarkHtml() {
 function header() {
   const u = S.user;
   const isAdmin = u && u.role === 'admin';
-  return `<header class="top"><div class="wrap topin"><a class="brand" href="#top">${brandMarkHtml()}<span><b dir="ltr"><span class="en">Shadi Obaid</span> <span class="sep">|</span> <span>شادي عبيد</span></b><small>التاريخ والجغرافيا</small></span></a><nav class="nav" aria-label="أقسام التطبيق"><a href="#lessons">الدروس</a><a href="#plans">الباقات السنوية</a><a href="#how">طريقة الاشتراك</a></nav><div class="acct">${
+  return `<header class="top"><div class="wrap topin"><a class="brand" href="#top">${brandMarkHtml()}<span><b dir="ltr"><span class="en">Shadi Obaid</span> <span class="sep">|</span> <span>شادي عبيد</span></b><small>التاريخ والجغرافيا</small></span></a><nav class="nav" aria-label="أقسام التطبيق"><a href="#lessons">الدروس</a><a href="#plans">الباقات الفصلية</a><a href="#how">طريقة الاشتراك</a></nav><div class="acct">${
     u ? `${isAdmin ? `<button type="button" class="btn sm" data-act="view" data-view="admin">لوحة التحكم</button>` : `<button type="button" class="btn ghost sm" data-act="mine">${I.user} ${esc(u.name.split(' ')[0])}</button>`}<button type="button" class="btn link sm" data-act="logout">خروج</button>`
       : `<button type="button" class="btn ghost sm" data-act="auth" data-mode="login">دخول</button><button type="button" class="btn sm" data-act="auth" data-mode="signup">إنشاء حساب</button>`
   }</div></div></header>`;
 }
 
 function hero() {
-  const all = [...L.math, ...L.phys], fr = all.filter(l => l.free).length;
-  const firstFree = [...L.math.map(l => ({ ...l, k: 'math' })), ...L.phys.map(l => ({ ...l, k: 'phys' }))].find(l => l.free);
+  const all = [...L.math, ...L.phys].filter(l => !l.hidden), fr = all.filter(l => l.free).length;
+  const firstFree = [...L.math.map(l => ({ ...l, k: 'math' })), ...L.phys.map(l => ({ ...l, k: 'phys' }))].find(l => !l.hidden && l.free && (l.videoFahm || l.videoSource));
   const ctaBtn = firstFree
-    ? `<button type="button" class="btn" data-act="play" data-subj="${firstFree.k}" data-id="${firstFree.id}">${I.play} ابدأ التعلم الآن</button>`
+    ? `<button type="button" class="btn" data-act="play" data-subj="${firstFree.k}" data-id="${firstFree.id}" data-vtype="fahm">${I.play} ابدأ التعلم الآن</button>`
     : `<a class="btn" href="#lessons">${I.play} ابدأ التعلم الآن</a>`;
-  return `<section class="board band" id="top"><div class="wrap hero"><div class="htxt"><h1 style="direction:ltr;display:flex;align-items:baseline;justify-content:flex-end;gap:10px;flex-wrap:nowrap;font-size:clamp(22px,5.2vw,44px);white-space:nowrap"><span style="color:#38BDF8">Shadi Obaid</span> <span style="color:rgba(248,250,252,.45);font-weight:400">|</span> <span>شادي عبيد</span></h1><p style="font-size:clamp(17px,2.2vw,20px);color:#BAE6FD;font-weight:600;margin-top:10px">طريقك نحو التفوق في التاريخ والجغرافيا</p><p>شروحات مصوّرة دقيقة ومركّزة لجميع وحدات المنهاج، مع الخرائط المفاهيمية والخطوط الزمنية الواضحة طوال العام الدراسي.</p><div class="ctas">${ctaBtn}<a class="btn chalk" href="#plans">الباقات السنوية</a></div><ul class="facts">${all.length ? `<li><b>${all.length}</b>درسًا مصوّرًا</li><li><b>${fr}</b>دروس مجانية</li>` : ''}<li><b>2</b>مادتان (التاريخ والجغرافيا)</li></ul></div><div class="app-card"><img class="t-cut" src="${HERO_CUTOUT_URI}" alt="كتب التاريخ والجغرافيا والخرائط"></div></div></section>`;
+  return `<section class="board band" id="top"><div class="wrap hero"><div class="htxt"><h1 style="direction:ltr;display:flex;align-items:baseline;justify-content:flex-end;gap:10px;flex-wrap:nowrap;font-size:clamp(22px,5.2vw,44px);white-space:nowrap"><span style="color:#38BDF8">Shadi Obaid</span> <span style="color:rgba(248,250,252,.45);font-weight:400">|</span> <span>شادي عبيد</span></h1><p style="font-size:clamp(17px,2.2vw,20px);color:#BAE6FD;font-weight:600;margin-top:10px">طريقك نحو التفوق في التاريخ والجغرافيا</p><p>شروحات مصوّرة دقيقة ومقسّمة إلى دروس فهم ودروس حفظ لكل وحدة، مع الخرائط المفاهيمية والخطوط الزمنية الواضحة.</p><div class="ctas">${ctaBtn}<a class="btn chalk" href="#plans">الباقات الفصلية</a></div><ul class="facts">${all.length ? `<li><b>${all.length}</b>درسًا مصوّرًا</li><li><b>${fr}</b>دروس مجانية</li>` : ''}<li><b>2</b>مادتان (التاريخ والجغرافيا)</li></ul></div><div class="app-card"><img class="t-cut" src="${HERO_CUTOUT_URI}" alt="كتب التاريخ والجغرافيا والخرائط"></div></div></section>`;
 }
 
 // الصفحة الرسمية العامة لتحميل تطبيق المنصة للأندرويد فقط
+function renderPlanPriceHtml(p) {
+  const curPr = planPrice(p.id);
+  const oldPr = Number(S.prices?.sem_both_old || 0);
+  const showOffer = Boolean(p.id === 'sem_both' && S.offer && S.offer.active && oldPr > 0);
+  return {
+    showOffer,
+    badgeHtml: (showOffer && S.offer.badge && S.offer.badge.trim()) ? `<span class="ribbon-left">${esc(S.offer.badge.trim())}</span>` : '',
+    priceHtml: showOffer
+      ? `<p class="price"><del class="old-pr" dir="ltr">${esc(fmtAmt(oldPr))}</del><b dir="ltr">${esc(fmtAmt(curPr))}</b></p>`
+      : `<p class="price"><b dir="ltr">${esc(fmtAmt(curPr))}</b></p>`
+  };
+}
+
 function rLanding() {
   const all = [...L.math, ...L.phys];
-  return `<header class="top"><div class="wrap topin"><a class="brand" href="#top">${brandMarkHtml()}<span><b dir="ltr"><span class="en">Shadi Obaid</span> <span class="sep">|</span> <span>شادي عبيد</span></b><small>التاريخ والجغرافيا</small></span></a><nav class="nav" aria-label="أقسام الصفحة"><a href="#download">تحميل التطبيق</a><a href="#stepsSec">طريقة التثبيت</a><a href="#plansPreview">الباقات السنوية</a></nav><div class="acct"><a class="btn sm" href="${APK_DOWNLOAD_URL}" download="Shadi-Obaid-Platform.apk">${I.dl} تحميل التطبيق</a></div></div></header>
+  return `<header class="top"><div class="wrap topin"><a class="brand" href="#top">${brandMarkHtml()}<span><b dir="ltr"><span class="en">Shadi Obaid</span> <span class="sep">|</span> <span>شادي عبيد</span></b><small>التاريخ والجغرافيا</small></span></a><nav class="nav" aria-label="أقسام الصفحة"><a href="#download">تحميل التطبيق</a><a href="#stepsSec">طريقة التثبيت</a><a href="#plansPreview">الباقات الفصلية</a></nav><div class="acct"><a class="btn sm" href="${APK_DOWNLOAD_URL}" download="Shadi-Obaid-Platform.apk">${I.dl} تحميل التطبيق</a></div></div></header>
   <section class="board band" id="download">
     <div class="wrap hero">
       <div class="htxt">
@@ -1170,9 +1272,12 @@ function rLanding() {
   </section>
   <section class="band soft" id="plansPreview">
     <div class="wrap">
-      <h2>الباقات السنوية المعتمدة</h2>
-      <p class="lead">اشتراك واحد يفتح لك جميع دروس المادة طوال العام الدراسي الكامل من داخل التطبيق.</p>
-      <div class="plans">${PLANS.map(p => `<div class="plan ${p.id === 'y2' ? 'best' : ''}">${p.id === 'y2' ? '<span class="ribbon">الباقة الشاملة</span>' : ''}<h3>${p.n}</h3><p class="psub">${p.sub}</p><p class="price"><b dir="ltr">${esc(fmtAmt(S.prices[p.id]))}</b></p><ul><li>${p.both ? 'شامل كل دروس التاريخ والجغرافيا' : 'شامل كل دروس المادة المختارة'}</li><li>مفتوح طوال السنة الدراسية كاملة</li><li>دروس مصوّرة بجودة عالية (حتى 1080p)</li></ul><a class="btn ${p.id === 'y2' ? '' : 'ghost'} full" href="${APK_DOWNLOAD_URL}" download="Shadi-Obaid-Platform.apk">${I.dl} حمّل التطبيق للاشتراك</a></div>`).join('')}</div>
+      <h2>الباقات الفصلية المعتمدة</h2>
+      <p class="lead">اشتراك فصلي يفتح لك جميع دروس الفهم والحفظ للمادة طوال الفصل الدراسي من داخل التطبيق.</p>
+      <div class="plans plans3">${PLANS.map(p => {
+        const pr = renderPlanPriceHtml(p);
+        return `<div class="plan ${p.both ? 'best' : ''}">${pr.badgeHtml}${p.both && !pr.showOffer ? '<span class="ribbon">الباقة الشاملة</span>' : ''}<h3>${p.n}</h3><p class="psub">${p.sub}</p>${pr.priceHtml}<ul><li>${p.both ? 'كل فيديوهات الفهم والحفظ للتاريخ والجغرافيا' : `كل فيديوهات الفهم والحفظ لمادة ${SUBJ[p.subj]}`}</li><li>صلاحية كاملة طوال الفصل الدراسي</li><li>دروس مصوّرة بجودة عالية (حتى 1080p)</li></ul><a class="btn ${p.both ? '' : 'ghost'} full" href="${APK_DOWNLOAD_URL}" download="Shadi-Obaid-Platform.apk">${I.dl} حمّل التطبيق للاشتراك</a></div>`;
+      }).join('')}</div>
     </div>
   </section>
   ${footer()}`;
@@ -1184,40 +1289,65 @@ function getLessonProgress(lid) {
   return S.progress[key] || null;
 }
 
-function row(l, k) {
-  const ok = canWatch(l, k), n = L[k].indexOf(l) + 1;
-  return `<button type="button" class="lrow ${ok ? '' : 'locked'}" data-act="${ok ? 'play' : 'locked'}" data-subj="${k}" data-id="${l.id}">
+function row(l, k, idx, vtype) {
+  const ok = canWatch(l, k);
+  const src = vtype === 'hifz' ? String(l.videoHifz || '').trim() : String(l.videoFahm || l.videoSource || '').trim();
+  if (!src) {
+    return `<div class="lrow soon-row" aria-disabled="true">
+      <span class="num" style="background:var(--soft);color:var(--muted);box-shadow:none">⏳</span>
+      <span class="lt">
+        <b>${idx + 1}. ${esc(l.t)}</b>
+        <small>${vtype === 'hifz' ? 'فيديو الحفظ قيد التجهيز وسيُضاف قريباً' : 'الفيديو قيد التجهيز وسيُضاف قريباً'}</small>
+      </span>
+      <span class="tag soon">قريباً</span>
+    </div>`;
+  }
+  return `<button type="button" class="lrow ${ok ? '' : 'locked'}" data-act="${ok ? 'play' : 'locked'}" data-subj="${k}" data-id="${l.id}" data-vtype="${vtype}">
     <span class="num">${ok ? I.play : I.lock}</span>
     <span class="lt">
-      <b>${n}. ${esc(l.t)}</b>
-      <small>${l.d} دقيقة</small>
+      <b>${idx + 1}. ${esc(l.t)}</b>
+      <small>${l.d} دقيقة · ${vtype === 'hifz' ? 'فيديو الحفظ' : 'فيديو الفهم'}</small>
     </span>
     <span class="tag ${l.free ? 'free' : ok ? 'open' : 'lk'}">${l.free ? 'مجاني' : ok ? 'مفتوح' : 'للمشتركين'}</span>
   </button>`;
 }
 
 function lessonsSec() {
-  const k = S.subj, ls = L[k], has = active(S.user, k), locked = ls.filter(l => !l.free).length, units = [...new Set(ls.map(l => l.u))];
+  const k = S.subj;
+  const lt = S.ltype === 'hifz' ? 'hifz' : 'fahm';
+  const ls = L[k].filter(l => !l.hidden);
+  const has = active(S.user, k);
+  const locked = ls.filter(l => !l.free).length;
+  const units = [...new Set(ls.map(l => l.u))];
+  const defPlan = k === 'phys' ? 'sem_phys' : 'sem_math';
   const statusNote = has
-    ? `<div class="note ok">${I.check}<span>${S.user.role === 'admin' ? 'حساب المدرّس — جميع الدروس مفتوحة للمعاينة.' : `اشتراكك في ${SUBJ[k]} فعّال حتى ${fmtD(S.user.subs[k])}. كل الدروس مفتوحة على جهازك.`}</span></div>`
+    ? `<div class="note ok">${I.check}<span>${S.user.role === 'admin' ? 'حساب المدرّس — جميع الدروس مفتوحة للمعاينة.' : `اشتراكك في ${SUBJ[k]} فعّال حتى ${fmtD(S.user.subs[k])}. كل فيديوهات الفهم والحفظ مفتوحة على جهازك.`}</span></div>`
     : locked > 0
-      ? `<div class="note">${I.lock}<span>${pl(locked, 'درس', 'درسان', 'دروس', 'درسًا')} في ${SUBJ[k]} ${locked > 2 ? 'مقفلة' : 'مقفل'} للمشتركين.</span><button type="button" class="btn sm" data-act="sub" data-plan="y1" data-subj="${k}">اشترك لفتحها</button></div>`
+      ? `<div class="note">${I.lock}<span>${pl(locked, 'درس', 'درسان', 'دروس', 'درسًا')} في ${SUBJ[k]} ${locked > 2 ? 'مقفلة' : 'مقفل'} للمشتركين.</span><button type="button" class="btn sm" data-act="sub" data-plan="${defPlan}" data-subj="${k}">اشترك لفتحها</button></div>`
       : '';
-  return `<section class="band" id="lessons"><div class="wrap"><div class="sechead"><h2>الدروس المصوّرة</h2><div class="tabs" role="tablist" aria-label="المادة">${Object.keys(SUBJ).map(s => `<button type="button" role="tab" aria-selected="${s === k}" data-act="subj" data-subj="${s}">${SUBJ[s]} <span class="cnt">${L[s].length}</span></button>`).join('')}</div></div>
+  return `<section class="band" id="lessons"><div class="wrap"><div class="sechead"><h2>الدروس المصوّرة</h2><div class="tabs" role="tablist" aria-label="المادة">${Object.keys(SUBJ).map(s => `<button type="button" role="tab" aria-selected="${s === k}" data-act="subj" data-subj="${s}">${SUBJ[s]} <span class="cnt">${L[s].filter(x => !x.hidden).length}</span></button>`).join('')}</div></div>
+  <div class="ltype-tabs" role="tablist" aria-label="نوع الدرس">
+    <button type="button" role="tab" aria-selected="${lt === 'fahm'}" data-act="ltype" data-ltype="fahm">💡 دروس الفهم</button>
+    <button type="button" role="tab" aria-selected="${lt === 'hifz'}" data-act="ltype" data-ltype="hifz">🧠 دروس الحفظ</button>
+  </div>
   ${statusNote}
-  ${units.length ? `<div class="units">${units.map((u, ui) => `<div class="unit"><h3><span>الوحدة ${ui + 1}</span>${esc(u)}</h3>${ls.filter(l => l.u === u).map(l => row(l, k)).join('')}</div>`).join('')}</div>` : `<div class="empty">لا توجد دروس منشورة في مادة ${SUBJ[k]} حالياً.</div>`}</div></section>`;
+  ${units.length ? `<div class="units">${units.map((u, ui) => `<div class="unit"><h3><span>الوحدة ${ui + 1}</span>${esc(u)}</h3>${ls.filter(l => l.u === u).map((l, idx) => row(l, k, idx, lt)).join('')}</div>`).join('')}</div>` : `<div class="empty">لا توجد دروس منشورة في مادة ${SUBJ[k]} حالياً.</div>`}</div></section>`;
 }
 
 function plansSec() {
-  return `<section class="band soft" id="plans"><div class="wrap"><h2>الباقات السنوية</h2><p class="lead">اشتراك سنوي واحد يفتح لك جميع دروس المادة طوال العام الدراسي الكامل.</p><div class="plans">${PLANS.map(p => `<div class="plan ${p.id === 'y2' ? 'best' : ''}">${p.id === 'y2' ? '<span class="ribbon">الباقة الشاملة</span>' : ''}<h3>${p.n}</h3><p class="psub">${p.sub}</p><p class="price"><b dir="ltr">${esc(fmtAmt(S.prices[p.id]))}</b></p><ul><li>${p.both ? 'كل دروس التاريخ والجغرافيا طوال السنة' : 'كل دروس المادة التي تختارها طوال السنة'}</li><li>صلاحية كاملة طوال العام الدراسي</li><li>دروس مصوّرة بجودة عالية (حتى 1080p)</li></ul><button type="button" class="btn ${p.id === 'y2' ? '' : 'ghost'} full" data-act="sub" data-plan="${p.id}">اشترك الآن</button></div>`).join('')}</div></div></section>`;
+  return `<section class="band soft" id="plans"><div class="wrap"><h2>الباقات الفصلية</h2><p class="lead">اختر الباقة الفصلية المناسبة لفتح كل فيديوهات الفهم والحفظ للمادة طوال الفصل الدراسي.</p><div class="plans plans3">${PLANS.map(p => {
+    const pr = renderPlanPriceHtml(p);
+    return `<div class="plan ${p.both ? 'best' : ''}">${pr.badgeHtml}${p.both && !pr.showOffer ? '<span class="ribbon">الباقة الشاملة</span>' : ''}<h3>${p.n}</h3><p class="psub">${p.sub}</p>${pr.priceHtml}<ul><li>${p.both ? 'كل فيديوهات الفهم والحفظ للتاريخ والجغرافيا' : `كل فيديوهات الفهم والحفظ لمادة ${SUBJ[p.subj]}`}</li><li>صلاحية كاملة طوال الفصل الدراسي</li><li>دروس مصوّرة بجودة عالية (حتى 1080p)</li></ul><button type="button" class="btn ${p.both ? '' : 'ghost'} full" data-act="sub" data-plan="${p.id}">اشترك الآن</button></div>`;
+  }).join('')}</div></div></section>`;
 }
 
 function howSec() {
-  return `<section class="band" id="how"><div class="wrap"><h2>طريقة الاشتراك</h2><div class="steps"><div class="stp"><div class="si">${I.person}</div><h3>أنشئ حسابك</h3><p>بالاسم ورقم الجوال وكلمة مرور، ويُربط الحساب بجهازك لحماية اشتراكك.</p></div><div class="stp"><div class="si">${I.card}</div><h3>ادفع عبر شام كاش</h3><p>حوّل قيمة الباقة حصرياً عبر شام كاش وأدخل رقم العملية مع صورة الإشعار، أو أدخل كود التفعيل السنوي.</p></div><div class="stp"><div class="si">${I.open}</div><h3>تُفتح الدروس فورًا</h3><p>بمجرد تأكيد الدفع أو إدخال كود التفعيل تُفتح كل دروس اشتراكك في حسابك.</p></div></div></div></section>`;
+  return `<section class="band" id="how"><div class="wrap"><h2>طريقة الاشتراك</h2><div class="steps"><div class="stp"><div class="si">${I.person}</div><h3>أنشئ حسابك</h3><p>بالاسم ورقم الجوال وكلمة مرور، ويُربط الحساب بجهازك لحماية اشتراكك.</p></div><div class="stp"><div class="si">${I.card}</div><h3>ادفع عبر شام كاش أو تواصل معنا</h3><p>حوّل قيمة الباقة عبر شام كاش أو تواصل عبر واتساب للحصول على كود التفعيل الفصلي.</p></div><div class="stp"><div class="si">${I.open}</div><h3>تُفتح الدروس فورًا</h3><p>بمجرد تأكيد الدفع أو إدخال كود التفعيل تُفتح كل فيديوهات الفهم والحفظ في حسابك.</p></div></div></div></section>`;
 }
 
 function footer() {
-  return `<footer class="foot board"><div class="wrap footin"><div><b dir="ltr" style="display:inline-block">Shadi Obaid | شادي عبيد</b>${S.wa ? `<p>للاستفسار والاشتراك عبر واتساب: <span dir="ltr">${esc(S.wa)}</span></p>` : '<p>المنصة التعليمية الرسمية — التاريخ والجغرافيا</p>'}</div><p class="small">تصميم وتنفيذ MAHVAR | محور · نظام حماية البث المفعّل</p></div></footer>`;
+  const fWa = (S.contact && S.contact.footerWa) ? S.contact.footerWa : S.wa;
+  return `<footer class="foot board"><div class="wrap footin"><div><b dir="ltr" style="display:inline-block">Shadi Obaid | شادي عبيد</b>${fWa ? `<p>للاستفسار عبر واتساب: <span dir="ltr">${esc(fWa)}</span></p>` : '<p>المنصة التعليمية الرسمية — التاريخ والجغرافيا</p>'}</div><p class="small">تصميم وتنفيذ MAHVAR | محور · نظام حماية البث المفعّل</p></div></footer>`;
 }
 
 function rStudent() {
@@ -1289,29 +1419,31 @@ const A = {
     const k = S.as;
     const selSubj = draftL.s || k;
     return `<div class="panel">
-      <div class="tool"><div class="tabs sm" role="tablist">${Object.keys(SUBJ).map(s => `<button type="button" role="tab" aria-selected="${s === k}" data-act="as" data-subj="${s}">${SUBJ[s]} <span class="cnt">${L[s].length}</span></button>`).join('')}</div><span class="muted">${L[k].filter(l => l.free).length} مجانية من ${L[k].length}</span></div>
-      ${L[k].length ? `<div class="scroll"><table class="stack"><thead><tr><th>الدرس</th><th>الوحدة</th><th>المدة</th><th>مصدر الفيديو</th><th>المشاهدات</th><th>الوصول</th><th>إجراءات</th></tr></thead><tbody>${L[k].map(l => {
-        const pv = parseVideoUrl(l.videoSource);
-        const srcBadge = pv.provider === 'youtube' ? '<span class="st ok">YouTube معزول</span>' : pv.provider === 'drive' ? '<span class="st ok">Google Drive معزول</span>' : pv.provider === 'direct' ? '<span class="st ok">فيديو مباشر</span>' : '<span class="muted">شاشة العرض</span>';
-        return `<tr>
-          <td data-l="الدرس"><div class="td-v"><b>${esc(l.t)}</b></div></td>
+      <div class="tool"><div class="tabs sm" role="tablist">${Object.keys(SUBJ).map(s => `<button type="button" role="tab" aria-selected="${s === k}" data-act="as" data-subj="${s}">${SUBJ[s]} <span class="cnt">${L[s].length}</span></button>`).join('')}</div><span class="muted">${L[k].filter(l => !l.hidden).length} ظاهر من ${L[k].length} · يمكنك السحب أو استخدام الأسهم لترتيب الدروس</span></div>
+      ${L[k].length ? `<div class="scroll"><table class="stack"><thead><tr><th>ترتيب</th><th>الدرس</th><th>الوحدة</th><th>المدة</th><th>الفيديوهات</th><th>الوصول</th><th>إجراءات</th></tr></thead><tbody id="lesTbody" data-subj="${k}">${L[k].map((l, idx) => {
+        const hasF = Boolean((l.videoFahm || l.videoSource || '').trim());
+        const hasH = Boolean((l.videoHifz || '').trim());
+        return `<tr draggable="true" data-idx="${idx}" data-subj="${k}" class="${l.hidden ? 'is-hidden-l' : ''}">
+          <td data-l="الترتيب"><div class="td-v"><span class="drag-h" title="اسحب لتغيير الترتيب">⋮⋮</span><button type="button" class="btn ghost xs" data-act="moveL" data-subj="${k}" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} title="تحريك للأعلى">▲</button><button type="button" class="btn ghost xs" data-act="moveL" data-subj="${k}" data-idx="${idx}" data-dir="1" ${idx === L[k].length - 1 ? 'disabled' : ''} title="تحريك للأسفل">▼</button></div></td>
+          <td data-l="الدرس"><div class="td-v"><b>${esc(l.t)}</b>${l.hidden ? '<span class="st no">مخفي عن الطلاب</span>' : ''}</div></td>
           <td data-l="الوحدة"><div class="td-v">${esc(l.u)}</div></td>
           <td data-l="المدة"><div class="td-v" dir="ltr">${esc(l.d)}</div></td>
-          <td data-l="مصدر الفيديو"><div class="td-v">${srcBadge}</div></td>
-          <td data-l="المشاهدات"><div class="td-v">${l.v}</div></td>
+          <td data-l="الفيديوهات"><div class="td-v">${hasF ? '<span class="st ok">فهم ✓</span>' : '<span class="st pending">فهم: قريباً</span>'}${hasH ? '<span class="st ok">حفظ ✓</span>' : '<span class="tag soon">حفظ: قريباً</span>'}</div></td>
           <td data-l="الوصول"><div class="td-v"><label class="sw"><input type="checkbox" class="frt" data-subj="${k}" data-id="${l.id}" ${l.free ? 'checked' : ''}><span>${l.free ? 'مجاني' : 'مقفل'}</span></label></div></td>
-          <td class="td-act" data-l="إجراءات"><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost xs" data-act="editL" data-subj="${k}" data-id="${l.id}">تعديل</button><button type="button" class="btn danger xs" data-act="delL" data-subj="${k}" data-id="${l.id}">حذف</button></div></td>
+          <td class="td-act" data-l="إجراءات"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn ghost xs" data-act="toggleHide" data-subj="${k}" data-id="${l.id}">${l.hidden ? '👁️ إظهار' : '🙈 إخفاء'}</button><button type="button" class="btn ghost xs" data-act="editL" data-subj="${k}" data-id="${l.id}">تعديل</button><button type="button" class="btn danger xs" data-act="confirmDelL" data-subj="${k}" data-id="${l.id}">حذف</button></div></td>
         </tr>`;
       }).join('')}</tbody></table></div>` : `<div class="empty">لا توجد دروس مضافة في مادة ${SUBJ[k]} بعد. أضف الدرس الأول من النموذج أدناه.</div>`}
     </div>
     <div class="panel" style="margin-top:16px">
-      <h3>إضافة درس جديد (YouTube غير مدرج أو Google Drive)</h3>
+      <h3>إضافة درس جديد</h3>
+      <p class="f-help" style="margin-bottom:10px">أضف بيانات الدرس وروابط فيديوهات الفهم والحفظ؛ أي حقل تتركه فارغاً يظهر للطالب بشكل مرتب بعبارة «قريباً».</p>
       <form id="addL" class="fgrid" autocomplete="off" novalidate>
         <label>عنوان الدرس *<input id="nT" autocomplete="off" placeholder="مثال: الثورة الصناعية وأثرها" value="${esc(draftL.t)}"></label>
         <label>المادة<select id="nS">${Object.keys(SUBJ).map(s => `<option value="${s}" ${s === selSubj ? 'selected' : ''}>${SUBJ[s]}</option>`).join('')}</select></label>
         <label>الوحدة *<input id="nU" autocomplete="off" placeholder="مثال: الوحدة الأولى" value="${esc(draftL.u)}"></label>
         <label>المدة (مثال 15:30 أو 45) *<input id="nD" autocomplete="off" dir="ltr" placeholder="15:30" value="${esc(draftL.d)}"></label>
-        <label style="grid-column:1/-1">رابط الفيديو (YouTube Unlisted أو Google Drive)<input id="nV" autocomplete="off" dir="ltr" placeholder="https://youtu.be/... أو https://drive.google.com/file/d/..." value="${esc(draftL.v)}"></label>
+        <label style="grid-column:1/-1">رابط فيديو الفهم<input id="nVF" autocomplete="off" dir="ltr" placeholder="https://youtu.be/... أو https://drive.google.com/file/d/..." value="${esc(draftL.vf)}"><small class="f-help">ضع رابط يوتيوب غير مدرج أو Google Drive الخاص بشرح الفهم للدرس.</small></label>
+        <label style="grid-column:1/-1">رابط فيديو الحفظ<input id="nVH" autocomplete="off" dir="ltr" placeholder="https://youtu.be/... أو https://drive.google.com/file/d/..." value="${esc(draftL.vh)}"><small class="f-help">اختياري — اتركه فارغاً إذا لم يُرفع بعد، وسيظهر للطالب بعبارة «قريباً».</small></label>
         <label>عنوان فرعي أو تاريخ مفتاحي للدرس (اختياري)<input id="nF" autocomplete="off" placeholder="مثال: القرن التاسع عشر" value="${esc(draftL.f)}"></label>
         <label class="chk"><input id="nFree" type="checkbox" ${draftL.free ? 'checked' : ''}> درس مجاني للزوار</label>
         <button class="btn">حفظ وإضافة الدرس</button>
@@ -1319,42 +1451,110 @@ const A = {
     </div>`;
   },
 
-  codes() {
-    return `<div class="panel"><h3>توليد أكواد التفعيل السنوية</h3><p class="muted">ترسل الكود للطالب عبر واتساب بعد الدفع، فيُدخله داخل التطبيق ويُفتح اشتراكه السنوي لمرة واحدة فقط.</p><form id="genC" class="fgrid"><label>الباقة السنوية<select id="cS"><option value="both">المادتان معاً — كل السنة</option><option value="math">التاريخ فقط — كل السنة</option><option value="phys">الجغرافيا فقط — كل السنة</option></select></label><label>عدد الأكواد<input id="cN" type="number" min="1" max="20" value="3"></label><button class="btn">توليد الأكواد السنوية</button></form></div><div class="panel" style="margin-top:16px">${S.codes.length ? `<div class="scroll"><table class="stack"><thead><tr><th>الكود</th><th>الباقة</th><th>الصلاحية</th><th>الحالة</th><th></th></tr></thead><tbody>${S.codes.map(c => `<tr><td data-l="الكود"><div class="td-v"><span class="code" dir="ltr">${esc(c.c)}</span></div></td><td data-l="الباقة"><div class="td-v">${subjName(c.subj)}</div></td><td data-l="الصلاحية"><div class="td-v">كل السنة</div></td><td data-l="الحالة"><div class="td-v">${c.used ? `<span class="st no">مستخدم · ${esc(c.by)}</span>` : '<span class="st ok">متاح</span>'}</div></td><td class="td-act" data-l="">${c.used ? '' : `<button type="button" class="btn ghost xs" data-act="copy" data-v="${esc(c.c)}">نسخ الكود</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">لم يتم توليد أكواد تفعيل بعد.</div>'}</div>`;
-  },
-
-  set() {
+  pricing() {
     const sym = curSym();
-    return `<form id="setF" autocomplete="off">
-      <div class="panel">
-        <h3>الأسعار السنوية وعملة المنصة</h3>
-        <p class="muted" style="font-size:14px;margin-bottom:8px">حدّد عملة التسعير المعتمدة (دولار أو ليرة سورية) وسعر الاشتراك السنوي الكامل لمادة واحدة أو للمادتين معاً.</p>
-        <div class="fgrid">
-          <label>عملة التسعير في المنصة
-            <select id="curSel">
+    const off = S.offer || { active: false, badge: 'عرض حتى نهاية السنة' };
+    const bothPlan = PLANS.find(p => p.id === 'sem_both');
+    const prev = renderPlanPriceHtml(bothPlan);
+    return `<form id="pricingF" autocomplete="off">
+      <div class="panel" style="margin-bottom:16px">
+        <h3>العملة المعتمدة للأسعار</h3>
+        <p class="f-help" style="margin-bottom:10px">اختر العملة التي تظهر بها جميع أسعار الباقات أمام الطلاب.</p>
+        <div class="fgrid" style="margin-top:0">
+          <label>عملة المنصة
+            <select id="curSel" class="watch-dirty">
               <option value="USD" ${S.currency === 'USD' ? 'selected' : ''}>الدولار الأمريكي ($)</option>
               <option value="SYP" ${S.currency === 'SYP' ? 'selected' : ''}>الليرة السورية (ل.س)</option>
             </select>
           </label>
-          <label>مادة واحدة — كل السنة (<span class="cur-lbl">${sym}</span>)<input type="text" inputmode="decimal" dir="ltr" id="pr_y1" value="${S.prices.y1}"></label>
-          <label>المادتان معاً — كل السنة (<span class="cur-lbl">${sym}</span>)<input type="text" inputmode="decimal" dir="ltr" id="pr_y2" value="${S.prices.y2}"></label>
+        </div>
+      </div>
+      <div class="adm-cards">
+        <div class="adm-card">
+          <h3>📘 التاريخ لوحده</h3>
+          <p class="f-help">اشتراك فصلي يفتح كل فيديوهات الفهم والحفظ لمادة التاريخ.</p>
+          <label>السعر (<span class="cur-lbl">${sym}</span>)<input class="watch-dirty" type="text" inputmode="decimal" dir="ltr" id="pr_sem_math" value="${esc(planPrice('sem_math'))}"></label>
+        </div>
+        <div class="adm-card">
+          <h3>🌍 الجغرافيا لوحدها</h3>
+          <p class="f-help">اشتراك فصلي يفتح كل فيديوهات الفهم والحفظ لمادة الجغرافيا.</p>
+          <label>السعر (<span class="cur-lbl">${sym}</span>)<input class="watch-dirty" type="text" inputmode="decimal" dir="ltr" id="pr_sem_phys" value="${esc(planPrice('sem_phys'))}"></label>
+        </div>
+        <div class="adm-card" style="border-color:var(--blue)">
+          <h3>⭐ المادتان معاً</h3>
+          <p class="f-help">اشتراك فصلي شامل يفتح التاريخ والجغرافيا معاً.</p>
+          <label>السعر الحالي (<span class="cur-lbl">${sym}</span>)<input class="watch-dirty" type="text" inputmode="decimal" dir="ltr" id="pr_sem_both" value="${esc(planPrice('sem_both'))}"></label>
+          <label>السعر القديم (المشطوب) — اختياري<input class="watch-dirty" type="text" inputmode="decimal" dir="ltr" id="pr_sem_both_old" placeholder="مثال: 60" value="${esc(S.prices.sem_both_old === '' ? '' : S.prices.sem_both_old)}"><small class="f-help">اتركه فارغاً إذا لا يوجد عرض.</small></label>
+          <label>نص الشارة — اختياري<input class="watch-dirty" type="text" id="off_badge" placeholder="عرض حتى نهاية السنة" value="${esc(off.badge ?? 'عرض حتى نهاية السنة')}"><small class="f-help">النص الذي يظهر داخل الشارة على يسار بطاقة المادتين.</small></label>
+          <label class="sw" style="margin-top:4px"><input class="watch-dirty" type="checkbox" id="off_active" ${off.active ? 'checked' : ''}><span><b>تفعيل العرض</b> (إظهار السعر المشطوب والشارة للطلاب)</span></label>
         </div>
       </div>
       <div class="panel" style="margin-top:16px">
-        <h3>حساب الدفع الحصري (شام كاش) والتواصل</h3>
-        <div class="fgrid"><label>حساب / رمز شام كاش لاستلام الدفعات<input id="w_0" dir="ltr" placeholder="أدخل حساب أو رقم شام كاش" value="${esc(S.wallets[0]?.v || '')}"></label><label>رقم واتساب الأستاذ للاستفسارات<input id="waN" dir="ltr" placeholder="09xx xxx xxx" value="${esc(S.wa)}"></label></div>
+        <h3>👁️ معاينة بطاقة «المادتان معاً» كما يراها الطالب الآن</h3>
+        <p class="f-help" style="margin-bottom:12px">تتحدث هذه المعاينة مباشرة أثناء تعديلك للأرقام أو تبديل مفتاح العرض.</p>
+        <div id="offerPreview" style="max-width:360px">
+          <div class="plan best">${prev.badgeHtml}${!prev.showOffer ? '<span class="ribbon">الباقة الشاملة</span>' : ''}<h3>${bothPlan.n}</h3><p class="psub">${bothPlan.sub}</p>${prev.priceHtml}<ul><li>كل فيديوهات الفهم والحفظ للتاريخ والجغرافيا</li><li>صلاحية كاملة طوال الفصل الدراسي</li></ul><button type="button" class="btn full" disabled>اشترك الآن</button></div>
+        </div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" id="savePricingBtn">حفظ الأسعار والعروض</button>
+      </div>
+    </form>`;
+  },
+
+  contact() {
+    const ct = S.contact || {};
+    return `<form id="contactF" autocomplete="off">
+      <div class="panel">
+        <h3>إعدادات التواصل وواتساب الاشتراك</h3>
+        <p class="f-help" style="margin-bottom:14px">تحكّم بأرقام الواتساب ونص الزر والرسالة الجاهزة التي تظهر للطلاب دون الحاجة لأي تعديل برمجي.</p>
+        <div class="form">
+          <label>رقم واتساب الاشتراك
+            <input class="watch-dirty" id="c_subWa" dir="ltr" placeholder="مثال: 09xxxxxxxx أو +9639xxxxxxxx" value="${esc(ct.subWa || '')}">
+            <small class="f-help">هو الرقم الذي يفتح عليه زر الواتساب في نافذة الاشتراك. اكتبه بالشكل المعتاد وسينسّقه النظام تلقائياً.</small>
+          </label>
+          <label>رسالة الواتساب الجاهزة
+            <input class="watch-dirty" id="c_subMsg" value="${esc(ct.subMsg || 'مرحباً، أريد الاشتراك في باقة {اسم الباقة}')}">
+            <small class="f-help">تظهر مكتوبة جاهزة للطالب عند فتح المحادثة. اترك كلمة <b dir="ltr">{اسم الباقة}</b> ليضع النظام مكانها اسم الباقة التي ضغط عليها الطالب تلقائياً.</small>
+          </label>
+          <label>رقم الاستفسار (أسفل الصفحة)
+            <input class="watch-dirty" id="c_footerWa" dir="ltr" placeholder="مثال: 09xxxxxxxx" value="${esc(ct.footerWa || '')}">
+            <small class="f-help">الرقم الذي يظهر للطلاب في أسفل صفحات المنصة للاستفسارات العامة.</small>
+          </label>
+          <label>نص زر الواتساب
+            <input class="watch-dirty" id="c_waBtnText" placeholder="تواصل معنا عبر واتساب" value="${esc(ct.waBtnText || 'تواصل معنا عبر واتساب')}">
+            <small class="f-help">العبارة المكتوبة على زر الواتساب البارز داخل نافذة الاشتراك وتفعيل الكود.</small>
+          </label>
+          <p class="err" id="contactErr"></p>
+        </div>
+        <div style="margin-top:16px">
+          <button class="btn" id="saveContactBtn">حفظ إعدادات التواصل</button>
+        </div>
+      </div>
+    </form>`;
+  },
+
+  codes() {
+    return `<div class="panel"><h3>توليد أكواد التفعيل الفصلية</h3><p class="muted">اختر الباقة الفصلية وولّد الأكواد لإرسالها للطالب؛ يفتح الكود جميع فيديوهات الفهم والحفظ للباقة المختارة.</p><form id="genC" class="fgrid"><label>الباقة الفصلية<select id="cS"><option value="both">المادتان معاً</option><option value="math">التاريخ لوحده</option><option value="phys">الجغرافيا لوحدها</option></select><small class="f-help">يفتح الكود كافة فيديوهات الفهم والحفظ في الباقة المحددة.</small></label><label>عدد الأكواد<input id="cN" type="number" min="1" max="20" value="3"></label><button class="btn">توليد الأكواد</button></form></div><div class="panel" style="margin-top:16px">${S.codes.length ? `<div class="scroll"><table class="stack"><thead><tr><th>الكود</th><th>الباقة</th><th>النوع</th><th>الحالة</th><th></th></tr></thead><tbody>${S.codes.map(c => `<tr><td data-l="الكود"><div class="td-v"><span class="code" dir="ltr">${esc(c.c)}</span></div></td><td data-l="الباقة"><div class="td-v">${subjName(c.subj)}</div></td><td data-l="النوع"><div class="td-v">اشتراك فصلي</div></td><td data-l="الحالة"><div class="td-v">${c.used ? `<span class="st no">مستخدم · ${esc(c.by)}</span>` : '<span class="st ok">متاح</span>'}</div></td><td class="td-act" data-l="">${c.used ? '' : `<button type="button" class="btn ghost xs" data-act="copy" data-v="${esc(c.c)}">نسخ الكود</button>`}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">لم يتم توليد أكواد تفعيل بعد.</div>'}</div>`;
+  },
+
+  set() {
+    return `<form id="setF" autocomplete="off">
+      <div class="panel">
+        <h3>حساب الدفع (شام كاش)</h3>
+        <div class="fgrid"><label>حساب / رمز شام كاش لاستلام الدفعات<input class="watch-dirty" id="w_0" dir="ltr" placeholder="أدخل حساب أو رقم شام كاش" value="${esc(S.wallets[0]?.v || '')}"><small class="f-help">يظهر هذا الحساب للطالب في نافذة الدفع عبر شام كاش.</small></label></div>
       </div>
       <div class="panel" style="margin-top:16px">
         <h3>إعدادات الأمان وبيانات دخول الأستاذ</h3>
         <div class="fgrid">
-          <label>عدد الأجهزة المسموحة لكل طالب<select id="maxDev"><option value="1" ${S.maxDevices === 1 ? 'selected' : ''}>جهاز واحد فقط (حماية قصوى)</option><option value="2" ${S.maxDevices === 2 ? 'selected' : ''}>جهازان (موبايل + لابتوب)</option></select></label>
-          <label>اسم المستخدم السري للأستاذ<input id="admUser" type="text" dir="ltr" value="${esc(S.adminUser || 'shadi_admin')}"></label>
-          <label>كلمة المرور السرية للأستاذ<input id="admPass" type="text" dir="ltr" value="${esc(S.adminPass)}"></label>
+          <label>عدد الأجهزة المسموحة لكل طالب<select class="watch-dirty" id="maxDev"><option value="1" ${S.maxDevices === 1 ? 'selected' : ''}>جهاز واحد فقط (حماية قصوى)</option><option value="2" ${S.maxDevices === 2 ? 'selected' : ''}>جهازان (موبايل + لابتوب)</option></select></label>
+          <label>اسم المستخدم السري للأستاذ<input class="watch-dirty" id="admUser" type="text" dir="ltr" value="${esc(S.adminUser || 'shadi_admin')}"></label>
+          <label>كلمة المرور السرية للأستاذ<input class="watch-dirty" id="admPass" type="text" dir="ltr" value="${esc(S.adminPass)}"></label>
         </div>
         <details style="margin-top:14px;font-size:14px;color:var(--muted)">
           <summary style="cursor:pointer;font-weight:600">إعدادات الربط السحابي وGoogle Sheet (متصل ✓)</summary>
           <div style="margin-top:10px;display:grid;gap:12px">
-            <label style="display:grid;gap:6px">رابط الخادم السحابي الموحّد (Google Apps Script &amp; OTP Email)<input id="gasUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(API_URL || DEFAULT_API_URL)}"></label>
+            <label style="display:grid;gap:6px">رابط الخادم السحابي الموحّد (Google Apps Script &amp; OTP Email)<input class="watch-dirty" id="gasUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(API_URL || DEFAULT_API_URL)}"></label>
             <div class="tip" style="margin:0">📊 <b>جدول البيانات السحابي (Google Sheet):</b> <a href="${GOOGLE_SHEET_URL}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">فتح جدول بيانات المنصة على Google Sheets ←</a></div>
             <input id="mailerUrl" type="hidden" value="">
           </div>
@@ -1396,7 +1596,7 @@ function stuRows() {
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
           ${pendReq ? `<button type="button" class="btn okb xs" data-act="appr" data-id="${pendReq.id}">قبول الطلب (${esc(fmtAmt(pendReq.amount, pendReq.currency))}) ✓</button>` : ''}
           ${s.deviceFp ? `<button type="button" class="btn ghost xs" data-act="resetDev" data-id="${s.id}" title="السماح للطالب بالدخول من هاتف جديد">فك الجهاز</button>` : ''}
-          ${active(s, 'math') || active(s, 'phys') ? `<button type="button" class="btn ghost xs" data-act="stop" data-id="${s.id}">إيقاف الاشتراك</button>` : `<button type="button" class="btn ghost xs" data-act="give" data-id="${s.id}">تفعيل السنة</button>`}
+          ${active(s, 'math') || active(s, 'phys') ? `<button type="button" class="btn ghost xs" data-act="stop" data-id="${s.id}">إيقاف الاشتراك</button>` : `<button type="button" class="btn ghost xs" data-act="give" data-id="${s.id}">تفعيل الفصل</button>`}
           <button type="button" class="btn danger xs" data-act="blockStu" data-id="${s.id}">${s.status === 'blocked' ? 'فك الحظر' : 'حظر'}</button>
         </div>
       </td>
@@ -1431,9 +1631,11 @@ function rAdmin() {
     ['home', 'الرئيسية'],
     ['req', 'طلبات الاشتراك'],
     ['stu', 'الطلاب والأجهزة'],
-    ['les', 'الدروس والروابط'],
+    ['les', 'الدروس'],
+    ['pricing', 'الأسعار والعروض'],
+    ['contact', 'التواصل'],
     ['codes', 'أكواد التفعيل'],
-    ['set', 'الأسعار والأمان']
+    ['set', 'الإعدادات']
   ];
   return `<div class="adm"><div class="wrap"><div class="ahead"><div class="ahead-title"><span class="ahead-sub" dir="ltr">Shadi Obaid | شادي عبيد</span><h1>لوحة تحكم المدرّس</h1><p class="muted" style="font-size:14px">إدارة الطلاب، فك قفل الأجهزة، رفع الدروس، ومراجعة طلبات الاشتراك.</p></div><div class="ahead-acts"><button type="button" class="btn ghost sm" data-act="syncCloud">🔄 تحديث البيانات</button><button type="button" class="btn ghost sm" data-act="view" data-view="student">معاينة واجهة الطالب</button><button type="button" class="btn danger sm" data-act="logout">خروج</button></div></div><div class="tabs adm-t" role="tablist" aria-label="أقسام لوحة التحكم">${tabs.map(([k, n]) => `<button type="button" role="tab" aria-selected="${S.tab === k}" data-act="atab" data-tab="${k}">${n}${k === 'req' && pend ? ` <span class="badge">${pend}</span>` : ''}</button>`).join('')}</div>${A[S.tab]()}</div></div>`;
 }
@@ -1551,7 +1753,7 @@ function saveLessonProgress(lessonId, posSec, isDone, syncCloud = false) {
 
 function lockedM(k, id) {
   const l = L[k].find(x => x.id === id);
-  openM(`<div class="mhead"><div class="cic">${I.lock}</div><h3>«${esc(l.t)}» للمشتركين</h3><p>هذا الدرس من دروس ${SUBJ[k]} المقفلة. اشترك بالباقة السنوية لتفتح جميع دروس المادة طوال العام.</p></div>${S.user ? `<button type="button" class="btn full" data-act="sub" data-plan="y1" data-subj="${k}">اشترك الآن</button>` : `<div class="row2"><button type="button" class="btn" data-act="auth" data-mode="signup" data-next="sub" data-subj="${k}">إنشاء حساب</button><button type="button" class="btn ghost" data-act="auth" data-mode="login" data-next="sub" data-subj="${k}">لدي حساب</button></div>`}`);
+  openM(`<div class="mhead"><div class="cic">${I.lock}</div><h3>«${esc(l.t)}» للمشتركين</h3><p>هذا الدرس من دروس ${SUBJ[k]} المقفلة. اشترك بالباقة السنوية لتفتح جميع دروس المادة طوال العام.</p></div>${S.user ? `<button type="button" class="btn full" data-act="sub" data-plan="${k === 'phys' ? 'sem_phys' : 'sem_math'}" data-subj="${k}">اشترك الآن</button>` : `<div class="row2"><button type="button" class="btn" data-act="auth" data-mode="signup" data-next="sub" data-subj="${k}">إنشاء حساب</button><button type="button" class="btn ghost" data-act="auth" data-mode="login" data-next="sub" data-subj="${k}">لدي حساب</button></div>`}`);
 }
 
 const rstState = { ident: '', maskedEmail: '', emailSent: false, hasEmail: false, phone: '', name: '' };
@@ -1607,12 +1809,21 @@ function forgotM(step = 1) {
   </form>`);
 }
 
+function waSubBtnHtml(p) {
+  const waUrl = buildWaSubLink(p);
+  const btnTxt = (S.contact && S.contact.waBtnText) ? S.contact.waBtnText : 'تواصل معنا عبر واتساب';
+  if (!waUrl) return '';
+  return `<div style="margin-top:4px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:6px">
+    <a class="btn wa full" href="${waUrl}" target="_blank" rel="noopener">${I.wa} ${esc(btnTxt)}</a>
+  </div>`;
+}
+
 function payBody(p, amt) {
   if (sub.tab === 'code') {
-    return `<label class="inl" style="margin:0">كود التفعيل<input id="codeIn" dir="ltr" placeholder="SH-XXXX-XX" autocomplete="off"></label><p class="err" id="codeErr"></p><button type="button" class="btn full" data-act="redeem">تفعيل الاشتراك</button><p class="small" style="margin:0">أدخل الكود الذي حصلت عليه من الأستاذ لتفعيل اشتراكك فورًا.</p>`;
+    return `<label class="inl" style="margin:0">كود التفعيل<input id="codeIn" dir="ltr" placeholder="SH-XXXX-XX" autocomplete="off"></label><p class="err" id="codeErr"></p><button type="button" class="btn full" data-act="redeem">تفعيل الاشتراك</button><p class="small" style="margin:0">أدخل الكود الذي حصلت عليه من الأستاذ لتفعيل اشتراكك فورًا.</p>${waSubBtnHtml(p)}`;
   }
   const sham = (S.wallets && S.wallets[0]) ? S.wallets[0] : { n: 'شام كاش', v: '' };
-  return `<p>حوّل <b dir="ltr">${esc(fmtAmt(amt))}</b> حصرياً عبر تطبيق <b>شام كاش (Sham Cash)</b>، ثم أدخل رقم العملية وارفع صورة الإشعار:</p>
+  return `<p>حوّل <b dir="ltr">${esc(fmtAmt(amt))}</b> عبر تطبيق <b>شام كاش (Sham Cash)</b>، ثم أدخل رقم العملية وارفع صورة الإشعار:</p>
   <div class="wallets">
     <div class="wl" style="cursor:default;border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--card))">
       <span><b>💳 شام كاش (Sham Cash)</b><span dir="ltr" style="font-weight:700;color:var(--blue)">${sham.v ? esc(sham.v) : '<small class="muted">يُحدّد من الإدارة</small>'}</span></span>
@@ -1623,14 +1834,19 @@ function payBody(p, amt) {
   <label class="drop" for="rcpt">${sub.file ? `<img src="${sub.file}" alt="صورة إشعار شام كاش"><span>اضغط لتغيير الصورة</span>` : `${I.up}<span>اضغط لرفع صورة إشعار شام كاش</span>`}</label>
   <input type="file" id="rcpt" accept="image/*" hidden>
   <p class="err" id="payErr"></p>
-  <button type="button" class="btn full" data-act="send">إرسال طلب الاشتراك عبر شام كاش</button>`;
+  <button type="button" class="btn full" data-act="send">إرسال طلب الاشتراك عبر شام كاش</button>
+  ${waSubBtnHtml(p)}`;
 }
 
 function subM() {
-  if (!PLANS.some(x => x.id === sub.plan)) sub.plan = 'y1';
+  if (!PLANS.some(x => x.id === sub.plan)) sub.plan = 'sem_math';
   if (sub.tab !== 'pay' && sub.tab !== 'code') sub.tab = 'pay';
-  const p = plan(sub.plan), amt = S.prices[p.id];
-  openM(`<h3>الاشتراك السنوي</h3><p class="step">1. اختر الباقة السنوية</p><div class="pick">${PLANS.map(x => `<button type="button" class="pk" aria-pressed="${x.id === sub.plan}" data-act="pk" data-plan="${x.id}"><b>${x.n}</b><span dir="ltr">${esc(fmtAmt(S.prices[x.id]))}</span></button>`).join('')}</div>${p.both ? '' : `<label class="inl">اختر المادة<select id="sSubj">${Object.keys(SUBJ).map(k => `<option value="${k}" ${k === sub.subj ? 'selected' : ''}>${SUBJ[k]}</option>`).join('')}</select></label>`}<p class="step">2. الدفع عبر شام كاش</p><div class="tabs sm" role="tablist">${[['pay', 'الدفع عبر شام كاش'], ['code', 'لدي كود تفعيل']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${sub.tab === k}" data-act="ptab" data-tab="${k}">${n}</button>`).join('')}</div><div class="pbody">${payBody(p, amt)}</div>`);
+  const p = plan(sub.plan), amt = planPrice(p.id);
+  sub.subj = p.subj;
+  openM(`<h3>الاشتراك الفصلي</h3><p class="step">1. اختر الباقة الفصلية</p><div class="pick" style="grid-template-columns:1fr">${PLANS.map(x => {
+    const pr = renderPlanPriceHtml(x);
+    return `<button type="button" class="pk" aria-pressed="${x.id === sub.plan}" data-act="pk" data-plan="${x.id}"><b>${x.n}${pr.showOffer && S.offer.badge ? ` <small class="tag open" style="margin-inline-start:6px">${esc(S.offer.badge)}</small>` : ''}</b><span dir="ltr">${pr.showOffer ? `<del class="muted" style="font-size:12px;margin-inline-end:6px">${esc(fmtAmt(S.prices.sem_both_old))}</del>` : ''}${esc(fmtAmt(planPrice(x.id)))}</span></button>`;
+  }).join('')}</div><p class="step">2. الدفع أو التفعيل</p><div class="tabs sm" role="tablist">${[['pay', 'الدفع عبر شام كاش'], ['code', 'لدي كود تفعيل']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${sub.tab === k}" data-act="ptab" data-tab="${k}">${n}</button>`).join('')}</div><div class="pbody">${payBody(p, amt)}</div>`);
 }
 
 function doneM(title, text, tip) {
@@ -1651,29 +1867,58 @@ function mineM() {
   </div>
   <div class="subs">${Object.keys(SUBJ).map(k => `<div class="sb ${active(u, k) ? 'on' : ''}"><b>${SUBJ[k]}</b><span>${active(u, k) ? 'فعّال حتى ' + fmtD(u.subs[k]) : 'غير مشترك'}</span></div>`).join('')}</div>
   ${rq.length ? `<h4>طلباتي</h4>${rq.map(r => `<div class="rq"><span>${plan(r.plan).n} · ${subjName(r.subj)} · <span dir="ltr">${esc(fmtAmt(r.amount, r.currency || S.currency))}</span> <small class="muted">(#${esc(r.txRef || r.id)})</small></span><span class="st ${r.st}">${ST[r.st]}</span></div>`).join('')}` : ''}
-  <button type="button" class="btn full" style="margin-top:16px" data-act="sub" data-plan="y1">اشتراك جديد أو تجديد</button>`);
+  <button type="button" class="btn full" style="margin-top:16px" data-act="sub" data-plan="sem_math">اشتراك جديد أو تجديد</button>`);
 }
 
 function editLessonM(k, id) {
   const l = L[k].find(x => x.id === id);
   if (!l) return;
-  openM(`<h3>تعديل الدرس وربط الفيديو</h3>
+  openM(`<h3>تعديل الدرس وفيديوهات الفهم والحفظ</h3>
   <form id="editLF" class="form" data-subj="${k}" data-id="${l.id}" autocomplete="off" novalidate>
     <label>عنوان الدرس<input id="eT" required value="${esc(l.t)}"></label>
     <div class="row2">
       <label>الوحدة<input id="eU" required value="${esc(l.u)}"></label>
       <label>المدة (مثال 15:30 أو 45)<input id="eD" required dir="ltr" value="${esc(l.d)}"></label>
     </div>
-    <label>رابط الفيديو (YouTube غير مدرج أو Google Drive)
-      <input id="eV" dir="ltr" placeholder="https://youtu.be/... أو https://drive.google.com/file/d/..." value="${esc(l.videoSource || '')}">
-      <small class="muted">سيتم تشغيل الفيديو داخل طبقة العزل المحمية مع العلامة المائية ومنع النسخ أو المشاركة.</small>
+    <label>رابط فيديو الفهم
+      <input id="eVF" dir="ltr" placeholder="https://youtu.be/... أو https://drive.google.com/file/d/..." value="${esc(l.videoFahm !== undefined ? l.videoFahm : (l.videoSource || ''))}">
+      <small class="f-help">رابط شرح الفهم للدرس (YouTube غير مدرج أو Google Drive).</small>
+    </label>
+    <label>رابط فيديو الحفظ
+      <input id="eVH" dir="ltr" placeholder="https://youtu.be/... أو https://drive.google.com/file/d/..." value="${esc(l.videoHifz || '')}">
+      <small class="f-help">اختياري — اتركه فارغاً إذا لم يُرفع بعد، وسيظهر للطالب بعبارة «قريباً».</small>
     </label>
     <label>عنوان فرعي أو تاريخ مفتاحي للدرس<input id="eF" value="${esc(l.f || '')}"></label>
     <div class="row2">
       <button class="btn">حفظ التعديلات</button>
-      <button type="button" class="btn danger" data-act="delL" data-subj="${k}" data-id="${l.id}">حذف الدرس</button>
+      <button type="button" class="btn danger" data-act="confirmDelL" data-subj="${k}" data-id="${l.id}">حذف الدرس</button>
     </div>
   </form>`);
+}
+
+function confirmDeleteLessonM(k, id) {
+  const l = L[k].find(x => x.id === id);
+  if (!l) return;
+  openM(`<div class="mhead"><div class="cic" style="color:var(--bad)">🗑️</div><h3>تأكيد حذف الدرس</h3><p>هل أنت متأكد من حذف درس <b>«${esc(l.t)}»</b>؟ لا يمكن التراجع عن الحذف بعد التأكيد.</p></div>
+  <div class="row2">
+    <button type="button" class="btn danger" data-act="delL" data-subj="${k}" data-id="${id}">نعم، احذف الدرس</button>
+    <button type="button" class="btn ghost" data-act="close">إلغاء</button>
+  </div>`);
+}
+
+function updateAdminOfferPreview() {
+  const pv = document.getElementById('offerPreview');
+  if (!pv) return;
+  const sym = ($('#curSel')?.value === 'SYP') ? 'ل.س' : '$';
+  const fmtTmp = n => sym === 'ل.س' ? `${Number(n || 0).toLocaleString('en-US')} ل.س` : `$${Number(n || 0)}`;
+  const curVal = Number(toEn($('#pr_sem_both')?.value || '').replace(/,/g, '').trim() || 0);
+  const oldRaw = toEn($('#pr_sem_both_old')?.value || '').replace(/,/g, '').trim();
+  const oldVal = oldRaw === '' ? 0 : Number(oldRaw);
+  const activeChk = Boolean($('#off_active')?.checked);
+  const badgeTxt = ($('#off_badge')?.value || '').trim();
+  const showOffer = activeChk && oldVal > 0;
+  const bothPlan = PLANS.find(p => p.id === 'sem_both');
+  pv.innerHTML = `<div class="plan best">${showOffer && badgeTxt ? `<span class="ribbon-left">${esc(badgeTxt)}</span>` : ''}${!showOffer ? '<span class="ribbon">الباقة الشاملة</span>' : ''}<h3>${bothPlan.n}</h3><p class="psub">${bothPlan.sub}</p>${showOffer ? `<p class="price"><del class="old-pr" dir="ltr">${esc(fmtTmp(oldVal))}</del><b dir="ltr">${esc(fmtTmp(curVal))}</b></p>` : `<p class="price"><b dir="ltr">${esc(fmtTmp(curVal))}</b></p>`}<ul><li>كل فيديوهات الفهم والحفظ للتاريخ والجغرافيا</li><li>صلاحية كاملة طوال الفصل الدراسي</li></ul><button type="button" class="btn full" disabled>اشترك الآن</button></div>`;
 }
 
 const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -1681,7 +1926,7 @@ const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 /**
  * تشغيل الدرس داخل المشغل المعزول والمحمي (YouTube Unlisted / Google Drive / Direct / Chalkboard)
  */
-function playM(k, id) {
+function playM(k, id, vtype = 'fahm') {
   const l = L[k].find(x => x.id === id);
   if (!l) return;
   if (!canWatch(l, k)) return lockedM(k, id);
@@ -1697,7 +1942,8 @@ function playM(k, id) {
     ? `${S.user.name} · ${S.user.phone}`
     : `درس مجاني · ${MY_DEVICE_FP.slice(0, 8)}`;
 
-  const parsed = parseVideoUrl(l.videoSource);
+  const chosenUrl = vtype === 'hifz' ? (l.videoHifz || '') : (l.videoFahm || l.videoSource || '');
+  const parsed = parseVideoUrl(chosenUrl);
   let mediaEmbedHtml = '';
 
   if (parsed.provider === 'youtube' && parsed.id) {
@@ -1757,7 +2003,7 @@ function playM(k, id) {
     </div>
     <div class="pinfo">
       <div>
-        <h3>${esc(l.t)}</h3>
+        <h3>${esc(l.t)} <span class="tag free" style="margin-inline-start:6px">${vtype === 'hifz' ? 'فيديو الحفظ' : 'فيديو الفهم'}</span></h3>
         <p>${l.free ? 'درس مجاني متاح للجميع.' : 'درس محمي ضمن اشتراكك.'} العلامة المائية المتحركة مرتبطة ببياناتك وجهازك لمنع التسريب.</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -2139,7 +2385,9 @@ document.addEventListener('fullscreenchange', () => {
 });
 
 function startSub(d) {
-  if (d.plan) sub.plan = d.plan;
+  if (d.plan) {
+    sub.plan = (d.plan === 'y1') ? (d.subj === 'phys' ? 'sem_phys' : 'sem_math') : (d.plan === 'y2' ? 'sem_both' : d.plan);
+  }
   if (d.subj && d.subj !== 'both') sub.subj = d.subj;
   if (!S.user) { after = 'sub'; authM('signup'); return; }
   sub.tab = 'pay';
@@ -2170,6 +2418,41 @@ function dismissCaptureShield() {
   const cur = document.getElementById('captureCurtain');
   if (cur) cur.hidden = true;
 }
+
+
+document.addEventListener('dragstart', e => {
+  const tr = e.target.closest('#lesTbody tr[draggable="true"]');
+  if (!tr) return;
+  dragLesIdx = Number(tr.dataset.idx);
+  if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+});
+document.addEventListener('dragover', e => {
+  const tr = e.target.closest('#lesTbody tr[draggable="true"]');
+  if (!tr || dragLesIdx === null) return;
+  e.preventDefault();
+  tr.classList.add('drag-over');
+});
+document.addEventListener('dragleave', e => {
+  const tr = e.target.closest('#lesTbody tr[draggable="true"]');
+  if (tr) tr.classList.remove('drag-over');
+});
+document.addEventListener('drop', e => {
+  const tr = e.target.closest('#lesTbody tr[draggable="true"]');
+  if (!tr || dragLesIdx === null) return;
+  e.preventDefault();
+  tr.classList.remove('drag-over');
+  const toIdx = Number(tr.dataset.idx);
+  const k = tr.dataset.subj;
+  const fromIdx = dragLesIdx;
+  dragLesIdx = null;
+  if (k && Array.isArray(L[k]) && fromIdx !== toIdx && fromIdx >= 0 && toIdx >= 0 && toIdx < L[k].length) {
+    const [item] = L[k].splice(fromIdx, 1);
+    L[k].splice(toIdx, 0, item);
+    saveState(true);
+    render();
+    toast('✓ تم تحديث ترتيب الدروس');
+  }
+});
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -2204,6 +2487,10 @@ document.addEventListener('click', async e => {
 
   switch (d.act) {
     case 'view':
+      if (adminDirty && S.view === 'admin' && d.view !== 'admin') {
+        openM(`<div class="mhead"><div class="cic">⚠️</div><h3>تغييرات غير محفوظة</h3><p>لديك تعديلات لم تُحفظ بعد. هل تريد المعاينة بدون حفظ؟</p></div><div class="row2"><button type="button" class="btn" data-act="close">البقاء والحفظ</button><button type="button" class="btn ghost" data-act="confirmDiscardNav" data-nav-act="view" data-nav-val="${esc(d.view)}">المتابعة بدون حفظ</button></div>`);
+        break;
+      }
       S.view = d.view;
       closeM();
       render();
@@ -2213,8 +2500,12 @@ document.addEventListener('click', async e => {
       S.subj = d.subj;
       render();
       break;
+    case 'ltype':
+      S.ltype = d.ltype === 'hifz' ? 'hifz' : 'fahm';
+      render();
+      break;
     case 'play':
-      playM(d.subj, d.id);
+      playM(d.subj, d.id, d.vtype || 'fahm');
       break;
     case 'locked':
       lockedM(d.subj, d.id);
@@ -2231,6 +2522,10 @@ document.addEventListener('click', async e => {
       dismissCaptureShield();
       break;
     case 'logout':
+      if (adminDirty) {
+        openM(`<div class="mhead"><div class="cic">⚠️</div><h3>تغييرات غير محفوظة</h3><p>لديك تعديلات لم تُحفظ بعد. هل تريد تسجيل الخروج بدون حفظ؟</p></div><div class="row2"><button type="button" class="btn" data-act="close">البقاء والحفظ</button><button type="button" class="btn danger" data-act="confirmDiscardNav" data-nav-act="logout" data-nav-val="">خروج بدون حفظ</button></div>`);
+        break;
+      }
       S.user = null;
       S.token = '';
       S.view = 'student';
@@ -2297,10 +2592,10 @@ document.addEventListener('click', async e => {
         id: Date.now() + Math.floor(Math.random() * 1000),
         sid: S.user.id,
         plan: p.id,
-        subj: p.both ? 'both' : sub.subj,
+        subj: p.both ? 'both' : (p.subj || sub.subj),
         method: 'شام كاش',
         txRef: txRef,
-        amount: S.prices[p.id],
+        amount: planPrice(p.id),
         currency: S.currency,
         at: Date.now(),
         st: 'pending',
@@ -2376,7 +2671,20 @@ document.addEventListener('click', async e => {
       }
       break;
     }
+    case 'confirmDiscardNav': {
+      adminDirty = false;
+      closeM();
+      const actType = d.navAct;
+      if (actType === 'atab') { S.tab = d.navVal; render(); }
+      else if (actType === 'view') { S.view = d.navVal; render(); }
+      else if (actType === 'logout') { S.user = null; S.token = ''; S.view = 'student'; saveState(); render(); toast('تم تسجيل الخروج بنجاح'); }
+      break;
+    }
     case 'atab':
+      if (adminDirty && S.tab !== d.tab) {
+        openM(`<div class="mhead"><div class="cic">⚠️</div><h3>تغييرات غير محفوظة</h3><p>لديك تعديلات لم تُحفظ في هذا القسم بعد. هل تريد الخروج بدون حفظ؟</p></div><div class="row2"><button type="button" class="btn" data-act="close">البقاء والحفظ</button><button type="button" class="btn ghost" data-act="confirmDiscardNav" data-nav-act="atab" data-nav-val="${esc(d.tab)}">تجاهل التغييرات والمتابعة</button></div>`);
+        break;
+      }
       S.tab = d.tab;
       render();
       break;
@@ -2420,7 +2728,7 @@ document.addEventListener('click', async e => {
     }
     case 'give': {
       const s = stu(Number(d.id));
-      grant(s, 'both', 12);
+      grant(s, 'both', 6);
       render();
       toast(`تم تفعيل الاشتراك السنوي الكامل للمادتين لـ ${s.name}`);
       break;
@@ -2446,6 +2754,32 @@ document.addEventListener('click', async e => {
     }
     case 'editL':
       editLessonM(d.subj, d.id);
+      break;
+    case 'moveL': {
+      const k = d.subj, idx = Number(d.idx), dir = Number(d.dir);
+      const arr = L[k];
+      const nextIdx = idx + dir;
+      if (Array.isArray(arr) && idx >= 0 && nextIdx >= 0 && nextIdx < arr.length) {
+        const tmp = arr[idx];
+        arr[idx] = arr[nextIdx];
+        arr[nextIdx] = tmp;
+        saveState(true);
+        render();
+        toast('✓ تم تحديث ترتيب الدروس');
+      }
+      break;
+    }
+    case 'toggleHide': {
+      const l = L[d.subj]?.find(x => x.id === d.id);
+      if (!l) break;
+      l.hidden = !l.hidden;
+      saveState(true);
+      render();
+      toast(l.hidden ? `تم إخفاء «${l.t}» عن الطلاب` : `تم إظهار «${l.t}» للطلاب`);
+      break;
+    }
+    case 'confirmDelL':
+      confirmDeleteLessonM(d.subj, d.id);
       break;
     case 'delL': {
       const k = d.subj, id = d.id;
@@ -2737,7 +3071,8 @@ document.addEventListener('submit', async e => {
     const unit = ($('#nU').value || '').trim();
     const k = $('#nS').value;
     const rawDur = ($('#nD').value || '').trim();
-    const vUrl = ($('#nV').value || '').trim();
+    const vfUrl = ($('#nVF').value || '').trim();
+    const vhUrl = ($('#nVH').value || '').trim();
     const subTitle = ($('#nF').value || '').trim();
     const isFree = $('#nFree').checked;
 
@@ -2750,7 +3085,7 @@ document.addEventListener('submit', async e => {
       return;
     }
 
-    const pv = parseVideoUrl(vUrl);
+    const pv = parseVideoUrl(vfUrl);
     L[k].push({
       id: makeUid('L'),
       u: unit,
@@ -2759,24 +3094,28 @@ document.addEventListener('submit', async e => {
       free: isFree,
       f: subTitle || '…',
       provider: pv.provider,
-      videoSource: vUrl,
+      videoSource: vfUrl,
+      videoFahm: vfUrl,
+      videoHifz: vhUrl,
+      hidden: false,
       pdfUrl: '',
       v: 0
     });
 
-    // تفريغ المسودة فقط بعد نجاح حفظ وإضافة الدرس فعلياً
     draftL.t = '';
     draftL.s = k;
     draftL.u = '';
     draftL.d = '';
-    draftL.v = '';
+    draftL.vf = '';
+    draftL.vh = '';
     draftL.f = '';
     draftL.free = false;
+    adminDirty = false;
 
     S.as = k;
-    saveState(true);
+    const saved = await saveState(true);
     render();
-    toast('✓ تمت إضافة الدرس بنجاح وحُفظ سحابياً للطلاب');
+    toast(saved ? 'تم الحفظ، التغيير ظاهر الآن للطلاب' : 'حُفظ الدرس محلياً، وسيتم رفعه للخادم تلقائياً.');
     return;
   }
 
@@ -2792,13 +3131,95 @@ document.addEventListener('submit', async e => {
       l.t = title;
       l.u = unit;
       l.d = cleanDur;
-      l.videoSource = ($('#eV').value || '').trim();
-      l.provider = parseVideoUrl(l.videoSource).provider;
+      l.videoFahm = ($('#eVF').value || '').trim();
+      l.videoHifz = ($('#eVH').value || '').trim();
+      l.videoSource = l.videoFahm;
+      l.provider = parseVideoUrl(l.videoFahm).provider;
       l.f = ($('#eF').value || '').trim() || '…';
-      saveState(true);
+      const saved = await saveState(true);
       closeM();
-      toast('✓ تم تحديث بيانات ورابط الدرس بنجاح');
+      toast(saved ? 'تم الحفظ، التغيير ظاهر الآن للطلاب' : 'حُفظ التعديل محلياً، وسيتم رفعه للخادم تلقائياً.');
     }
+    return;
+  }
+
+  if (f.id === 'pricingF') {
+    if ($('#curSel')) S.currency = $('#curSel').value === 'SYP' ? 'SYP' : 'USD';
+    for (const id of ['sem_math', 'sem_phys', 'sem_both']) {
+      const raw = toEn($('#pr_' + id).value || '').replace(/,/g, '').trim();
+      const v = Number(raw);
+      if (raw === '' || Number.isNaN(v) || v < 0) {
+        toast('يرجى إدخال سعر رقمي صحيح لجميع الباقات.');
+        $('#pr_' + id).focus();
+        return;
+      }
+      S.prices[id] = v;
+    }
+    const oldRaw = toEn($('#pr_sem_both_old').value || '').replace(/,/g, '').trim();
+    if (oldRaw !== '') {
+      const ov = Number(oldRaw);
+      if (Number.isNaN(ov) || ov < 0) {
+        toast('السعر القديم غير صالح؛ اكتب رقماً صحيحاً أو اتركه فارغاً.');
+        $('#pr_sem_both_old').focus();
+        return;
+      }
+      S.prices.sem_both_old = ov;
+    } else {
+      S.prices.sem_both_old = '';
+    }
+    S.offer = {
+      active: Boolean($('#off_active')?.checked),
+      badge: ($('#off_badge')?.value ?? '').trim() || 'عرض حتى نهاية السنة'
+    };
+    const btn = $('#savePricingBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الحفظ...'; }
+    const saved = await saveState(true);
+    if (btn) { btn.disabled = false; btn.textContent = 'حفظ الأسعار والعروض'; }
+    if (!saved) {
+      toast('تعذّر الحفظ على الخادم، تحقق من الإنترنت وأعد المحاولة.');
+      return;
+    }
+    adminDirty = false;
+    render();
+    toast('✓ تم الحفظ، التغيير ظاهر الآن للطلاب');
+    return;
+  }
+
+  if (f.id === 'contactF') {
+    const er = $('#contactErr');
+    if (er) er.textContent = '';
+    const subWaRaw = toEn($('#c_subWa').value || '').trim();
+    const footerWaRaw = toEn($('#c_footerWa').value || '').trim();
+    const vSub = validateWaNumber(subWaRaw);
+    if (!vSub.ok) {
+      if (er) er.textContent = vSub.error;
+      $('#c_subWa').focus();
+      return;
+    }
+    const vFoot = validateWaNumber(footerWaRaw);
+    if (!vFoot.ok) {
+      if (er) er.textContent = 'رقم الاستفسار (أسفل الصفحة): ' + vFoot.error;
+      $('#c_footerWa').focus();
+      return;
+    }
+    S.contact = {
+      subWa: subWaRaw,
+      subMsg: ($('#c_subMsg').value || '').trim() || 'مرحباً، أريد الاشتراك في باقة {اسم الباقة}',
+      footerWa: footerWaRaw,
+      waBtnText: ($('#c_waBtnText').value || '').trim() || 'تواصل معنا عبر واتساب'
+    };
+    S.wa = footerWaRaw;
+    const btn = $('#saveContactBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الحفظ...'; }
+    const saved = await saveState(true);
+    if (btn) { btn.disabled = false; btn.textContent = 'حفظ إعدادات التواصل'; }
+    if (!saved) {
+      if (er) er.textContent = 'تعذّر الاتصال بالخادم، يرجى المحاولة مجدداً.';
+      return;
+    }
+    adminDirty = false;
+    render();
+    toast('✓ تم الحفظ، التغيير ظاهر الآن للطلاب');
     return;
   }
 
@@ -2809,23 +3230,16 @@ document.addEventListener('submit', async e => {
     for (let i = 0; i < n; i++) {
       let cStr = `SH-${r(4)}-${r(2)}`;
       while (S.codes.some(x => x.c === cStr)) cStr = `SH-${r(4)}-${r(2)}`;
-      S.codes.unshift({ c: cStr, subj: $('#cS').value, mo: 12, used: false });
+      S.codes.unshift({ c: cStr, subj: $('#cS').value, mo: 6, used: false });
     }
-    saveState(true);
+    await saveState(true);
     render();
     toast(`تم توليد ${pl(n, 'كود واحد', 'كودين', 'أكواد', 'كودًا')}`);
     return;
   }
 
   if (f.id === 'setF') {
-    if ($('#curSel')) S.currency = $('#curSel').value === 'SYP' ? 'SYP' : 'USD';
-    PLANS.forEach(p => {
-      const rawPr = toEn($('#pr_' + p.id).value).replace(/,/g, '').trim();
-      const v = Number(rawPr);
-      if (rawPr !== '' && !Number.isNaN(v) && v >= 0) S.prices[p.id] = v;
-    });
     S.wallets = [{ n: 'شام كاش', v: toEn($('#w_0')?.value || '').trim() }];
-    S.wa = toEn($('#waN').value).trim();
     S.maxDevices = Number($('#maxDev').value) || 1;
     if ($('#admUser') && $('#admUser').value.trim().length >= 3) S.adminUser = $('#admUser').value.trim();
     if ($('#admPass').value.trim().length >= 4) S.adminPass = $('#admPass').value.trim();
@@ -2838,8 +3252,9 @@ document.addEventListener('submit', async e => {
     MAILER_URL = mailerInput || DEFAULT_MAILER_URL;
     localStorage.setItem('SHADI_MAILER_URL_V4', MAILER_URL);
     const saved = await saveState(true);
+    adminDirty = false;
     render();
-    toast(saved ? '✓ تم حفظ الإعدادات ومزامنتها سحابياً بنجاح' : 'لم تتزامن الإعدادات بعد. ستتم إعادة المحاولة تلقائياً.');
+    toast(saved ? '✓ تم الحفظ، التغيير ظاهر الآن للطلاب' : 'لم تتزامن الإعدادات بعد. ستتم إعادة المحاولة تلقائياً.');
   }
 });
 
@@ -2848,7 +3263,8 @@ document.addEventListener('change', e => {
   if (t.id === 'sSubj') sub.subj = t.value;
   else if (t.id === 'nS') draftL.s = t.value;
   else if (t.id === 'nFree') draftL.free = t.checked;
-  else if (t.id === 'curSel') { const sym = t.value === 'SYP' ? 'ل.س' : '$'; document.querySelectorAll('.cur-lbl').forEach(el => { el.textContent = sym; }); }
+  else if (t.id === 'curSel') { const sym = t.value === 'SYP' ? 'ل.س' : '$'; document.querySelectorAll('.cur-lbl').forEach(el => { el.textContent = sym; }); adminDirty = true; updateAdminOfferPreview(); }
+  else if (t.classList.contains('watch-dirty')) { adminDirty = true; updateAdminOfferPreview(); }
   else if (t.name === 'wal') sub.w = Number(t.value);
   else if (t.id === 'rcpt' && t.files[0]) {
     if ($('#txRefIn')) sub.txRef = $('#txRefIn').value.trim();
@@ -2889,11 +3305,13 @@ document.addEventListener('input', e => {
     seekPlayer(Number(t.value));
   } else if (t.id === 'txRefIn') {
     sub.txRef = t.value;
-  } else if (t.id === 'nT') draftL.t = t.value;
-  else if (t.id === 'nU') draftL.u = t.value;
-  else if (t.id === 'nD') draftL.d = t.value;
-  else if (t.id === 'nV') draftL.v = t.value;
-  else if (t.id === 'nF') draftL.f = t.value;
+  } else if (t.id === 'nT') { draftL.t = t.value; adminDirty = true; }
+  else if (t.id === 'nU') { draftL.u = t.value; adminDirty = true; }
+  else if (t.id === 'nD') { draftL.d = t.value; adminDirty = true; }
+  else if (t.id === 'nVF') { draftL.vf = t.value; adminDirty = true; }
+  else if (t.id === 'nVH') { draftL.vh = t.value; adminDirty = true; }
+  else if (t.id === 'nF') { draftL.f = t.value; adminDirty = true; }
+  else if (t.classList.contains('watch-dirty')) { adminDirty = true; updateAdminOfferPreview(); }
 });
 
 modal.addEventListener('click', e => { if (e.target === modal) closeM(); });
