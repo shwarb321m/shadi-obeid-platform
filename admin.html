@@ -610,7 +610,10 @@ const IS_PROTECTED_APP = Boolean(
   (window.ShadiNativeBridge && typeof window.ShadiNativeBridge.isProtectedApp === 'function' && window.ShadiNativeBridge.isProtectedApp()) ||
   /ShadiObaidNativeApp/i.test(navigator.userAgent || '')
 );
+const ADMIN_TOKEN_KEY = 'SHADI_ADMIN_TOKEN_V1';
+const STUDENT_TOKEN_KEY = 'SHADI_STUDENT_TOKEN_V1';
 let API_URL = localStorage.getItem('SHADI_GAS_API_URL_V4') || DEFAULT_API_URL;
+const adm2faState = { step: 1, challengeId: '', totpEnabled: false, emailSent: false, maskedEmail: '' };
 let MAILER_URL = localStorage.getItem('SHADI_MAILER_URL_V4') || DEFAULT_MAILER_URL;
 
 const now = Date.now(), DAY = 864e5, HR = 36e5;
@@ -684,9 +687,11 @@ let S = {
   q: '',
   demoBar: false,
   maxDevices: 1,
-  adminUser: 'shadi_admin',
-  adminPhone: '0988765432',
-  adminPass: 'shadi2026',
+  adminUser: '',
+  adminPhone: '',
+  adminPass: '',
+  adminEmail: 'toolxn5@gmail.com',
+  totpEnabled: false,
   currency: 'USD',
   prices: { y1: 25, y2: 45, sem_math: 25, sem_phys: 25, sem_both: 45, sem_both_old: '' },
   offer: { active: false, badge: 'عرض حتى نهاية السنة' },
@@ -1003,8 +1008,18 @@ async function syncFromCloud(quiet = true) {
   syncInFlight = true;
   const seqAtStart = mutationSeq;
   try {
-    const akParam = (S.user && S.user.role === 'admin' && S.adminPass) ? '&ak=' + encodeURIComponent(S.adminPass) : '';
-    const json = await cloudRequest(API_URL + '?action=get&t=' + Date.now() + akParam, { method: 'GET' });
+    const at = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+    const st = localStorage.getItem(STUDENT_TOKEN_KEY) || '';
+    const tokParam = (IS_ADMIN_PORTAL && at) ? '&at=' + encodeURIComponent(at) : (st ? '&st=' + encodeURIComponent(st) : '');
+    const json = await cloudRequest(API_URL + '?action=get&t=' + Date.now() + tokParam, { method: 'GET' });
+    if (IS_ADMIN_PORTAL && S.user && S.user.role === 'admin' && !json.isAdminSession) {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      S.user = null;
+      saveLocalOnly();
+      render();
+      toast('انتهت جلسة الإدارة، يرجى تسجيل الدخول مجدداً');
+      return false;
+    }
     if (seqAtStart !== mutationSeq || pushInFlight || cloudDirty) return false;
     const changed = applyCloudData(json.data);
     updateBadgesOnly();
@@ -1042,10 +1057,12 @@ function pushToCloud() {
         const seqSent = mutationSeq;
         const payload = JSON.parse(JSON.stringify(getCloudPayload(pendingAdminForce)));
         showSyncStatus('جارٍ حفظ التغييرات على الخادم...');
+        const at = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+        const st = localStorage.getItem(STUDENT_TOKEN_KEY) || '';
         const json = await cloudRequest(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'save', payload })
+          body: JSON.stringify({ action: 'save', adminToken: at, studentToken: st, payload })
         });
         // A successful HTTP response alone is not an acknowledgement. Check record IDs too.
         const hasAll = (sent, received) => {
@@ -1067,6 +1084,14 @@ function pushToCloud() {
       }
       return true;
     } catch (e) {
+      if (String(e && e.message || '').includes('انتهت صلاحية جلسة الإدارة')) {
+        cloudDirty = false;
+        pendingAdminForce = false;
+        localStorage.removeItem(ADMIN_TOKEN_KEY);
+        if (S.user && S.user.role === 'admin') { S.user = null; saveLocalOnly(); render(); }
+        toast('انتهت صلاحية جلسة الإدارة، يرجى إعادة تسجيل الدخول بالتحقق بخطوتين');
+        return false;
+      }
       lastLocalSaveOk = saveLocalOnly();
       showSyncStatus(lastLocalSaveOk
         ? 'لم يؤكد الخادم الحفظ بعد. التغييرات محفوظة على هذا الجهاز، وستتم إعادة المحاولة تلقائياً.'
@@ -1546,11 +1571,19 @@ const A = {
         <div class="fgrid"><label>حساب / رمز شام كاش لاستلام الدفعات<input class="watch-dirty" id="w_0" dir="ltr" placeholder="أدخل حساب أو رقم شام كاش" value="${esc(S.wallets[0]?.v || '')}"><small class="f-help">يظهر هذا الحساب للطالب في نافذة الدفع عبر شام كاش.</small></label></div>
       </div>
       <div class="panel" style="margin-top:16px">
+        <h3>🔐 التحقق بخطوتين (مفتاح جوجل Google Authenticator + الإيميل)</h3>
+        <p class="f-help" style="margin-bottom:10px">الحالة الحالية: ${S.totpEnabled ? '<span class="st ok">مفعّل عبر مفتاح جوجل ✓</span>' : '<span class="st pending">يعتمد حالياً على الإيميل — يُنصح بتفعيل مفتاح جوجل</span>'}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn sm" data-act="openTotpSetup">${S.totpEnabled ? 'عرض / إعادة ربط مفتاح جوجل' : 'ربط تطبيق Google Authenticator الآن'}</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
         <h3>إعدادات الأمان وبيانات دخول الأستاذ</h3>
         <div class="fgrid">
           <label>عدد الأجهزة المسموحة لكل طالب<select class="watch-dirty" id="maxDev"><option value="1" ${S.maxDevices === 1 ? 'selected' : ''}>جهاز واحد فقط (حماية قصوى)</option><option value="2" ${S.maxDevices === 2 ? 'selected' : ''}>جهازان (موبايل + لابتوب)</option></select></label>
+          <label>إيميل الإدارة للتحقق بخطوتين<input class="watch-dirty" id="admEmail" type="email" dir="ltr" value="${esc(S.adminEmail || 'toolxn5@gmail.com')}"></label>
           <label>اسم المستخدم السري للأستاذ<input class="watch-dirty" id="admUser" type="text" dir="ltr" value="${esc(S.adminUser || 'shadi_admin')}"></label>
-          <label>كلمة المرور السرية للأستاذ<input class="watch-dirty" id="admPass" type="text" dir="ltr" value="${esc(S.adminPass)}"></label>
+          <label>تغيير كلمة مرور الإدارة (اختياري)<input class="watch-dirty" id="admPass" type="password" dir="ltr" placeholder="اتركه فارغاً للإبقاء على الحالية" value=""></label>
         </div>
         <details style="margin-top:14px;font-size:14px;color:var(--muted)">
           <summary style="cursor:pointer;font-weight:600">إعدادات الربط السحابي وGoogle Sheet (متصل ✓)</summary>
@@ -1606,6 +1639,32 @@ function stuRows() {
 }
 
 function rAdminGate() {
+  if (adm2faState.step === 2 && adm2faState.challengeId) {
+    const infoTxt = adm2faState.totpEnabled
+      ? 'افتح تطبيق <b>Google Authenticator (مفتاح جوجل)</b> وأدخل الرمز السداسي الظاهر الآن، أو اطلب رمزاً بديلاً إلى إيميل الإدارة.'
+      : `تم إرسال رمز التحقق المؤلف من 6 أرقام إلى إيميل الإدارة (<b dir="ltr">${esc(adm2faState.maskedEmail || 't***5@gmail.com')}</b>).`;
+    return `<section class="adm-gate">
+      <div class="adm-gate-card">
+        <div style="display:flex;align-items:center;gap:12px">
+          ${brandMarkHtml()}
+          <div>
+            <span dir="ltr" style="display:block;font:700 14px 'Readex Pro',sans-serif;color:var(--blue)">Shadi Obaid | شادي عبيد</span>
+            <h2 style="font-size:21px;margin-top:2px">التحقق بخطوتين (2FA)</h2>
+          </div>
+        </div>
+        <div class="tip" style="margin:0;font-size:13.5px">🔐 ${infoTxt}</div>
+        <form id="adm2faF" class="form" autocomplete="off" novalidate>
+          <label>رمز التحقق (6 أرقام)<input id="adm2faCode" class="otp-in" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="000000" autocomplete="one-time-code"></label>
+          <p class="err" id="adm2faErr"></p>
+          <button class="btn full" id="adm2faBtn">تأكيد الرمز ودخول لوحة التحكم</button>
+          <div class="row2">
+            <button type="button" class="btn ghost sm" data-act="sendAdm2faEmail">إرسال رمز للإيميل</button>
+            <button type="button" class="btn link sm" data-act="resetAdm2fa">← العودة</button>
+          </div>
+        </form>
+      </div>
+    </section>`;
+  }
   return `<section class="adm-gate">
     <div class="adm-gate-card">
       <div style="display:flex;align-items:center;gap:12px">
@@ -1615,12 +1674,12 @@ function rAdminGate() {
           <h2 style="font-size:21px;margin-top:2px">بوابة إدارة المنصة</h2>
         </div>
       </div>
-      <p class="muted" style="font-size:14px">هذا الرابط مخصّص حصرياً للأستاذ شادي عبيد لإدارة الدروس، الاشتراكات، والطلاب.</p>
+      <p class="muted" style="font-size:14px">هذا الرابط محمي بالتحقق بخطوتين (كلمة المرور + مفتاح جوجل / البريد الإلكتروني).</p>
       <form id="admLoginF" class="form" autocomplete="on" novalidate>
         <label>اسم المستخدم السري<input id="admGateUser" type="text" autocomplete="username" dir="ltr" placeholder="اسم المستخدم الخاص بالإدارة"></label>
         <label>كلمة المرور السرية<input id="admGatePass" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••••"></label>
         <p class="err" id="admGateErr"></p>
-        <button class="btn full" id="admGateBtn">دخول لوحة التحكم</button>
+        <button class="btn full" id="admGateBtn">متابعة إلى التحقق بخطوتين</button>
       </form>
     </div>
   </section>`;
@@ -2522,18 +2581,77 @@ document.addEventListener('click', async e => {
     case 'dismissCap':
       dismissCaptureShield();
       break;
-    case 'logout':
+    case 'logout': {
       if (adminDirty) {
         openM(`<div class="mhead"><div class="cic">⚠️</div><h3>تغييرات غير محفوظة</h3><p>لديك تعديلات لم تُحفظ بعد. هل تريد تسجيل الخروج بدون حفظ؟</p></div><div class="row2"><button type="button" class="btn" data-act="close">البقاء والحفظ</button><button type="button" class="btn danger" data-act="confirmDiscardNav" data-nav-act="logout" data-nav-val="">خروج بدون حفظ</button></div>`);
         break;
       }
+      const at = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+      if (at && S.user && S.user.role === 'admin') {
+        fetch(API_URL || DEFAULT_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'adminLogout', adminToken: at }) }).catch(() => {});
+      }
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      localStorage.removeItem(STUDENT_TOKEN_KEY);
+      adm2faState.step = 1;
+      adm2faState.challengeId = '';
       S.user = null;
       S.token = '';
       S.view = 'student';
-      saveState();
+      saveLocalOnly();
       render();
       toast('تم تسجيل الخروج بنجاح');
       break;
+    }
+    case 'resetAdm2fa':
+      adm2faState.step = 1;
+      adm2faState.challengeId = '';
+      render();
+      break;
+    case 'sendAdm2faEmail': {
+      if (!adm2faState.challengeId) break;
+      b.disabled = true;
+      b.textContent = 'جارٍ الإرسال...';
+      try {
+        const res = await fetch(API_URL || DEFAULT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'adminSendEmail2fa', payload: { challengeId: adm2faState.challengeId } })
+        });
+        const j = await res.json();
+        if (j && j.ok) toast('✓ تم إرسال رمز التحقق إلى ' + (j.maskedEmail || 'إيميل الإدارة'));
+        else toast((j && j.error) || 'تعذّر إرسال الرمز');
+      } catch (_) { toast('تعذّر الاتصال بالخادم'); }
+      b.disabled = false;
+      b.textContent = 'إرسال رمز للإيميل';
+      break;
+    }
+    case 'openTotpSetup': {
+      const at = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+      if (!at) { toast('يرجى تسجيل الدخول مجدداً'); break; }
+      openM('<h3>ربط مفتاح جوجل (Google Authenticator)</h3><p class="muted">جارٍ تجهيز رمز QR والمفتاح السري...</p>');
+      try {
+        const res = await fetch(API_URL || DEFAULT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'adminGetTotpSetup', adminToken: at })
+        });
+        const j = await res.json();
+        if (!j || !j.ok) { openM(`<h3>خطأ</h3><p class="err">${esc((j && j.error) || 'تعذّر جلب إعدادات مفتاح جوجل')}</p>`); break; }
+        const qrImg = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(j.otpauthUrl);
+        openM(`<h3>ربط مفتاح جوجل (Google Authenticator)</h3>
+        <p class="f-help">1. افتح تطبيق <b>Google Authenticator</b> على هاتفك وامسح رمز QR التالي، أو أدخل المفتاح يدوياً:</p>
+        <div style="text-align:center;margin:12px 0;background:#fff;padding:12px;border-radius:14px;display:inline-block;width:100%"><img src="${qrImg}" alt="QR Code" style="width:190px;height:190px;margin:auto;display:block"></div>
+        <div class="wl" style="justify-content:space-between;margin-bottom:12px"><span><small class="muted">المفتاح السري:</small> <b class="code" dir="ltr">${esc(j.secret)}</b></span><button type="button" class="btn ghost xs" data-act="copy" data-v="${esc(j.secret)}">نسخ</button></div>
+        <form id="totpEnableF" class="form" autocomplete="off">
+          <label>2. أدخل الرمز السداسي الظاهر في التطبيق للتفعيل<input id="totpConfirmCode" class="otp-in" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="000000"></label>
+          <p class="err" id="totpErr"></p>
+          <button class="btn full" id="totpEnableBtn">تفعيل التحقق بمفتاح جوجل الآن</button>
+        </form>`);
+      } catch (_) {
+        openM('<h3>خطأ</h3><p class="err">تعذّر الاتصال بالخادم</p>');
+      }
+      break;
+    }
     case 'mine':
       mineM();
       break;
@@ -2589,43 +2707,63 @@ document.addEventListener('click', async e => {
         break;
       }
       const p = plan(sub.plan);
-      const r = {
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        sid: S.user.id,
-        plan: p.id,
-        subj: p.both ? 'both' : (p.subj || sub.subj),
-        method: 'شام كاش',
-        txRef: txRef,
-        amount: planPrice(p.id),
-        currency: S.currency,
-        at: Date.now(),
-        st: 'pending',
-        receipt: sub.file
-      };
-      S.requests.unshift(r);
-      sub.file = null;
-      sub.txRef = '';
+      const stTok = localStorage.getItem(STUDENT_TOKEN_KEY) || '';
       b.disabled = true;
-      const saved = await saveState(false);
+      let reqOk = false, reqErr = '';
+      try {
+        const res = await fetch(API_URL || DEFAULT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submitRequest',
+            studentToken: stTok,
+            payload: { plan: p.id, subj: p.both ? 'both' : (p.subj || sub.subj), txRef, receipt: sub.file }
+          })
+        });
+        const j = await res.json();
+        if (j && j.ok) {
+          reqOk = true;
+          if (j.data) applyCloudData(j.data);
+          sub.file = null;
+          sub.txRef = '';
+        } else {
+          reqErr = (j && j.error) || 'تعذّر إرسال الطلب';
+        }
+      } catch (_) {
+        reqErr = 'تعذّر الاتصال بالخادم، تحقق من الإنترنت وأعد المحاولة.';
+      }
       b.disabled = false;
+      if (!reqOk) {
+        if (er) er.textContent = reqErr;
+        break;
+      }
       render();
-      doneM(
-        saved ? 'تم إرسال طلبك بنجاح' : 'طلبك بانتظار الإرسال',
-        saved
-          ? 'وصل طلبك إلى الخادم. سيراجع الأستاذ إشعار الدفع ورقم العملية، وتُفتح الدروس فور الموافقة.'
-          : (lastLocalSaveOk ? 'حُفظ الطلب على هذا الجهاز، لكنه لم يصل للإدارة بعد. سنعيد الإرسال تلقائياً؛ لا ترسل طلباً جديداً.' : 'لم يؤكد الخادم الحفظ وتعذّر التخزين على الجهاز. أبقِ الصفحة مفتوحة حتى يتم الإرسال.')
-      );
+      doneM('تم إرسال طلبك بنجاح', 'وصل طلبك إلى الخادم. سيراجع الأستاذ إشعار الدفع ورقم العملية، وتُفتح الدروس فور الموافقة.');
       break;
     }
     case 'redeem': {
-      const v = toEn($('#codeIn').value || '').trim().toUpperCase(), c = S.codes.find(x => x.c === v), er = $('#codeErr');
-      if (!c) { er.textContent = 'الكود غير صحيح، تأكد منه وأعد المحاولة.'; break; }
-      if (c.used) { er.textContent = 'هذا الكود مستخدم من قبل ولا يمكن تفعيله مرتين.'; break; }
-      c.used = true;
-      c.by = S.user.name;
-      grant(S.user, c.subj, c.mo);
-      render();
-      doneM('تم تفعيل اشتراكك بنجاح', `فُتحت دروس ${subjName(c.subj)} حتى ${fmtD(S.user.subs[c.subj === 'both' ? 'math' : c.subj])}.`);
+      const v = toEn($('#codeIn').value || '').trim().toUpperCase(), er = $('#codeErr');
+      if (!v) { er.textContent = 'يرجى إدخال كود التفعيل.'; break; }
+      const stTok = localStorage.getItem(STUDENT_TOKEN_KEY) || '';
+      b.disabled = true;
+      try {
+        const res = await fetch(API_URL || DEFAULT_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'redeemCode', studentToken: stTok, payload: { code: v } })
+        });
+        const j = await res.json();
+        b.disabled = false;
+        if (!j || !j.ok) { er.textContent = (j && j.error) || 'الكود غير صحيح.'; break; }
+        if (j.data) applyCloudData(j.data);
+        if (j.student) S.user = j.student;
+        saveLocalOnly();
+        render();
+        doneM('تم تفعيل اشتراكك بنجاح', `فُتحت دروس ${subjName(j.code.subj)} حتى ${fmtD(S.user.subs[j.code.subj === 'both' ? 'math' : j.code.subj])}.`);
+      } catch (_) {
+        b.disabled = false;
+        er.textContent = 'تعذّر الاتصال بالخادم، تحقق من الإنترنت.';
+      }
       break;
     }
     case 'close':
@@ -2808,8 +2946,7 @@ document.addEventListener('submit', async e => {
 
   if (f.id === 'admLoginF') {
     const uIn = toEn($('#admGateUser').value || '').trim();
-    const normPh = digits(uIn);
-    const pw = toEn($('#admGatePass').value || '').trim() || ($('#admGatePass').value || '');
+    const pw = $('#admGatePass').value || '';
     const er = $('#admGateErr');
     const btn = $('#admGateBtn');
 
@@ -2817,26 +2954,100 @@ document.addEventListener('submit', async e => {
       er.textContent = 'يرجى إدخال اسم المستخدم وكلمة المرور السرية.';
       return;
     }
-    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التحقق والمزامنة...'; }
-    await syncFromCloud(true);
-    if (btn) { btn.disabled = false; btn.textContent = 'دخول لوحة التحكم'; }
+    er.textContent = '';
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التحقق من الخادم...'; }
+    try {
+      const res = await fetch(API_URL || DEFAULT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'adminLoginStep1', payload: { username: uIn, password: pw } })
+      });
+      const j = await res.json();
+      if (!j || !j.ok) {
+        er.textContent = (j && j.error) || 'بيانات دخول الإدارة غير صحيحة.';
+        if (btn) { btn.disabled = false; btn.textContent = 'متابعة إلى التحقق بخطوتين'; }
+        return;
+      }
+      adm2faState.step = 2;
+      adm2faState.challengeId = j.challengeId;
+      adm2faState.totpEnabled = Boolean(j.totpEnabled);
+      adm2faState.emailSent = Boolean(j.emailSent);
+      adm2faState.maskedEmail = j.maskedEmail || '';
+      render();
+      setTimeout(() => { const inp = $('#adm2faCode'); if (inp) inp.focus(); }, 50);
+    } catch (_) {
+      er.textContent = 'تعذّر الاتصال بالخادم، تحقق من الإنترنت.';
+      if (btn) { btn.disabled = false; btn.textContent = 'متابعة إلى التحقق بخطوتين'; }
+    }
+    return;
+  }
 
-    const admUser = String(S.adminUser || 'shadi_admin').trim().toLowerCase();
-    const isUserOk = (
-      uIn.toLowerCase() === admUser ||
-      uIn.toLowerCase() === 'shadi' ||
-      (normPh.length >= 9 && normPh === digits(S.adminPhone))
-    );
-    if (!isUserOk || (pw !== S.adminPass && ($('#admGatePass').value || '') !== S.adminPass)) {
-      er.textContent = 'بيانات دخول الإدارة غير صحيحة.';
+  if (f.id === 'adm2faF') {
+    const code = digits($('#adm2faCode').value || '');
+    const er = $('#adm2faErr');
+    const btn = $('#adm2faBtn');
+    if (code.length !== 6) {
+      er.textContent = 'يرجى إدخال الرمز السداسي كاملاً.';
       return;
     }
-    S.user = { id: 0, name: 'شادي عبيد', phone: S.adminPhone, role: 'admin', subs: { math: now + 3650 * DAY, phys: now + 3650 * DAY } };
-    S.view = 'admin';
-    saveLocalOnly();
-    await syncFromCloud(true);
-    render();
-    toast('أهلاً بك أستاذ شادي في لوحة التحكم');
+    er.textContent = '';
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ تأكيد الرمز...'; }
+    try {
+      const res = await fetch(API_URL || DEFAULT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'adminLoginStep2', payload: { challengeId: adm2faState.challengeId, code } })
+      });
+      const j = await res.json();
+      if (!j || !j.ok || !j.adminToken) {
+        er.textContent = (j && j.error) || 'رمز التحقق غير صحيح.';
+        if (btn) { btn.disabled = false; btn.textContent = 'تأكيد الرمز ودخول لوحة التحكم'; }
+        return;
+      }
+      localStorage.setItem(ADMIN_TOKEN_KEY, j.adminToken);
+      adm2faState.step = 1;
+      adm2faState.challengeId = '';
+      if (j.data) applyCloudData(j.data);
+      S.user = { id: 0, name: 'شادي عبيد', phone: S.adminPhone, role: 'admin', subs: { math: now + 3650 * DAY, phys: now + 3650 * DAY } };
+      S.view = 'admin';
+      saveLocalOnly();
+      render();
+      toast('✓ تم التحقق بخطوتين بنجاح — أهلاً بك أستاذ شادي');
+    } catch (_) {
+      er.textContent = 'تعذّر الاتصال بالخادم، حاول مجدداً.';
+      if (btn) { btn.disabled = false; btn.textContent = 'تأكيد الرمز ودخول لوحة التحكم'; }
+    }
+    return;
+  }
+
+  if (f.id === 'totpEnableF') {
+    const code = digits($('#totpConfirmCode').value || '');
+    const er = $('#totpErr');
+    const btn = $('#totpEnableBtn');
+    const at = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+    if (code.length !== 6) { er.textContent = 'أدخل الأرقام الستة من تطبيق Google Authenticator.'; return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ التفعيل...'; }
+    try {
+      const res = await fetch(API_URL || DEFAULT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'adminVerifyAndEnableTotp', adminToken: at, payload: { code } })
+      });
+      const j = await res.json();
+      if (!j || !j.ok) {
+        er.textContent = (j && j.error) || 'الرمز غير صحيح.';
+        if (btn) { btn.disabled = false; btn.textContent = 'تفعيل التحقق بمفتاح جوجل الآن'; }
+        return;
+      }
+      if (j.data) applyCloudData(j.data);
+      S.totpEnabled = true;
+      closeM();
+      render();
+      toast('✓ تم تفعيل التحقق بمفتاح جوجل (Google Authenticator) بنجاح!');
+    } catch (_) {
+      er.textContent = 'تعذّر الاتصال بالخادم.';
+      if (btn) { btn.disabled = false; btn.textContent = 'تفعيل التحقق بمفتاح جوجل الآن'; }
+    }
     return;
   }
 
@@ -2872,71 +3083,31 @@ document.addEventListener('submit', async e => {
     }
 
     if (btn) btn.disabled = true;
-    // مزامنة سحابية سريعة قبل تسجيل/دخول الطالب لضمان أحدث قائمة حسابات وكلمات مرور مجدّدة
-    await syncFromCloud(true);
-    if (btn) btn.disabled = false;
-
-    if (su) {
-      if (S.students.some(s => digits(s.phone) === normPh) || normPh === digits(S.adminPhone)) {
-        er.textContent = 'هذا الرقم مسجّل مسبقاً، سجّل الدخول بدلاً من ذلك.';
-        return;
-      }
-      if (em && S.students.some(s => s.email && String(s.email).toLowerCase() === em)) {
-        er.textContent = 'هذا البريد الإلكتروني مرتبط بحساب آخر مسبقاً.';
-        return;
-      }
-      const s = {
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        name,
-        phone: ph,
-        email: em,
-        pass: $('#fPass').value,
-        passUpdatedAt: Date.now(),
-        role: 'student',
-        subs: {},
-        deviceFp: MY_DEVICE_FP,
-        deviceLabel: MY_DEVICE_LABEL,
-        deviceAlerts: 0,
-        status: 'active',
-        joined: Date.now()
-      };
-      S.students.unshift(s);
-      S.user = s;
-      if (btn) { btn.disabled = true; btn.textContent = 'جارٍ حفظ الحساب...'; }
-      const saved = await saveState(false);
+    try {
+      const actionName = su ? 'studentSignup' : 'studentLogin';
+      const payload = su
+        ? { name, phone: ph, email: em, pass: $('#fPass').value, deviceFp: MY_DEVICE_FP, deviceLabel: MY_DEVICE_LABEL }
+        : { identifier: ph, pass: $('#fPass').value, deviceFp: MY_DEVICE_FP, deviceLabel: MY_DEVICE_LABEL };
+      const res = await fetch(API_URL || DEFAULT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: actionName, payload })
+      });
+      const j = await res.json();
       if (btn) btn.disabled = false;
-      toast(saved ? 'أهلاً ' + name.split(' ')[0] + '، تم إنشاء حسابك على الخادم وربطه بجهازك'
-        : (lastLocalSaveOk ? 'بيانات الحساب محفوظة على جهازك، وبانتظار تأكيد الخادم. ستتم إعادة المحاولة تلقائياً.' : 'لم يكتمل حفظ الحساب. أبقِ الصفحة مفتوحة حتى يعود الاتصال.'));
-    } else {
-      const mailIn = ph.toLowerCase();
-      const s = ph.includes('@')
-        ? S.students.find(x => x.email && String(x.email).trim().toLowerCase() === mailIn)
-        : S.students.find(x => digits(x.phone) === normPh);
-      if (!s) { er.textContent = 'لا يوجد حساب مسجّل بهذه البيانات.'; return; }
-      if (s.status === 'blocked') { er.textContent = 'تم إيقاف هذا الحساب من قِبل الإدارة.'; return; }
-      if (s.pass && s.pass !== $('#fPass').value && toEn(s.pass) !== pw) { er.textContent = 'كلمة المرور غير صحيحة. يمكنك الضغط على «نسيت كلمة المرور؟» لتجديدها.'; return; }
-
-      // التحقق من بصمة الجهاز (منع فتح الحساب على أجهزة أخرى)
-      const savedFps = String(s.deviceFp || '').split('|').filter(Boolean);
-      if (savedFps.length > 0 && !savedFps.includes(MY_DEVICE_FP)) {
-        if (savedFps.length >= (S.maxDevices || 1)) {
-          s.deviceAlerts = (s.deviceAlerts || 0) + 1;
-          saveState(false);
-          er.textContent = `🔒 هذا الحساب مرتبط بجهاز آخر (${s.deviceLabel || 'هاتف آخر'}). لمنع مشاركة الحسابات لا يُسمح بالدخول من جهاز جديد إلا بعد فك الارتباط من الأستاذ.`;
-          return;
-        } else {
-          savedFps.push(MY_DEVICE_FP);
-          s.deviceFp = savedFps.join('|');
-          s.deviceLabel = (s.deviceLabel ? s.deviceLabel + ' + ' : '') + MY_DEVICE_LABEL;
-        }
-      } else if (savedFps.length === 0) {
-        s.deviceFp = MY_DEVICE_FP;
-        s.deviceLabel = MY_DEVICE_LABEL;
+      if (!j || !j.ok || !j.student) {
+        er.textContent = (j && j.error) || 'تعذّر إتمام العملية، تأكد من البيانات.';
+        return;
       }
-
-      S.user = s;
-      saveState(false);
-      toast('أهلاً بعودتك ' + s.name.split(' ')[0]);
+      if (j.studentToken) localStorage.setItem(STUDENT_TOKEN_KEY, j.studentToken);
+      if (j.data) applyCloudData(j.data);
+      S.user = j.student;
+      saveLocalOnly();
+      toast(su ? ('أهلاً ' + name.split(' ')[0] + '، تم إنشاء حسابك على الخادم وربطه بجهازك') : ('أهلاً بعودتك ' + S.user.name.split(' ')[0]));
+    } catch (_) {
+      if (btn) btn.disabled = false;
+      er.textContent = 'تعذّر الاتصال بالخادم، تحقق من الإنترنت وأعد المحاولة.';
+      return;
     }
 
     render();
@@ -3055,15 +3226,19 @@ document.addEventListener('submit', async e => {
       toast('يرجى إدخال بريد إلكتروني صحيح');
       return;
     }
-    if (S.students.some(x => x.id !== S.user.id && x.email && String(x.email).toLowerCase() === em)) {
-      toast('هذا البريد الإلكتروني مستخدم في حساب آخر');
-      return;
-    }
-    S.user.email = em;
-    const stRec = S.students.find(x => x.id === S.user.id);
-    if (stRec) stRec.email = em;
-    saveState(false);
-    toast('✓ تم حفظ البريد الإلكتروني لاستعادة كلمة المرور');
+    const stTok = localStorage.getItem(STUDENT_TOKEN_KEY) || '';
+    try {
+      const res = await fetch(API_URL || DEFAULT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'updateStudentEmail', studentToken: stTok, payload: { email: em } })
+      });
+      const j = await res.json();
+      if (!j || !j.ok) { toast((j && j.error) || 'تعذّر الحفظ'); return; }
+      if (j.student) S.user = j.student;
+      saveLocalOnly();
+      toast('✓ تم حفظ البريد الإلكتروني لاستعادة كلمة المرور');
+    } catch (_) { toast('تعذّر الاتصال بالخادم'); }
     return;
   }
 
@@ -3242,6 +3417,7 @@ document.addEventListener('submit', async e => {
   if (f.id === 'setF') {
     S.wallets = [{ n: 'شام كاش', v: toEn($('#w_0')?.value || '').trim() }];
     S.maxDevices = Number($('#maxDev').value) || 1;
+    if ($('#admEmail') && $('#admEmail').value.includes('@')) S.adminEmail = $('#admEmail').value.trim();
     if ($('#admUser') && $('#admUser').value.trim().length >= 3) S.adminUser = $('#admUser').value.trim();
     if ($('#admPass').value.trim().length >= 4) S.adminPass = $('#admPass').value.trim();
     const gasEl = $('#gasUrl');
