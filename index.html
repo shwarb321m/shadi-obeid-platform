@@ -1046,8 +1046,14 @@ async function syncFromCloud(quiet = true) {
   try {
     const at = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
     const st = localStorage.getItem(STUDENT_TOKEN_KEY) || '';
-    const tokParam = (IS_ADMIN_PORTAL && at) ? '&at=' + encodeURIComponent(at) : (st ? '&st=' + encodeURIComponent(st) : '');
+    let tokParam = (IS_ADMIN_PORTAL && at) ? '&at=' + encodeURIComponent(at) : (st ? '&st=' + encodeURIComponent(st) : '');
+    if (!IS_ADMIN_PORTAL && S.user && S.user.role !== 'admin' && S.user.id) {
+      tokParam += '&sid=' + encodeURIComponent(S.user.id) + '&fp=' + encodeURIComponent(MY_DEVICE_FP);
+    }
     const json = await cloudRequest(API_URL + '?action=get&t=' + Date.now() + tokParam, { method: 'GET' });
+    if (json && json.studentToken) {
+      localStorage.setItem(STUDENT_TOKEN_KEY, json.studentToken);
+    }
     if (IS_ADMIN_PORTAL && S.user && S.user.role === 'admin' && !json.isAdminSession) {
       localStorage.removeItem(ADMIN_TOKEN_KEY);
       S.user = null;
@@ -1242,6 +1248,7 @@ function rimg(r) {
 function parseVideoUrl(rawUrl) {
   const url = String(rawUrl || '').trim();
   if (!url) return { provider: 'chalkboard', id: '' };
+  if (url === '__LOCKED__') return { provider: 'locked', id: '' };
   if (/^[a-zA-Z0-9_-]{11}$/.test(url)) return { provider: 'youtube', id: url };
   const yt = url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|live\/|v\/))([a-zA-Z0-9_-]{11})/)
           || (url.includes('youtube.com/watch') && url.match(/[?&]v=([a-zA-Z0-9_-]{11})/));
@@ -2092,10 +2099,21 @@ const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 /**
  * تشغيل الدرس داخل المشغل المعزول والمحمي (YouTube Unlisted / Google Drive / Direct / Chalkboard)
  */
-function playM(k, id, vtype = 'fahm') {
+async function playM(k, id, vtype = 'fahm', retried = false) {
   const l = L[k].find(x => x.id === id);
   if (!l) return;
   if (!canWatch(l, k)) return lockedM(k, id);
+
+  let chosenUrl = vtype === 'hifz' ? (l.videoHifz || '') : (l.videoFahm || l.videoSource || '');
+  if (chosenUrl === '__LOCKED__') {
+    if (!retried) {
+      toast('جارٍ تفعيل صلاحية الدرس من الخادم...');
+      await syncFromCloud(false);
+      return playM(k, id, vtype, true);
+    }
+    openM(`<div class="mhead"><div class="cic">🔄</div><h3>تحديث جلسة الاشتراك</h3><p>لفتح الدروس المدفوعة بعد تفعيل الاشتراك، يرجى الضغط على «خروج» ثم إعادة تسجيل الدخول بحسابك لتحديث الجلسة.</p></div><button type="button" class="btn full" data-act="close">حسناً</button>`);
+    return;
+  }
 
   l.v++;
   saveState();
@@ -2108,7 +2126,6 @@ function playM(k, id, vtype = 'fahm') {
     ? `${S.user.name} · ${S.user.phone}`
     : `درس مجاني · ${MY_DEVICE_FP.slice(0, 8)}`;
 
-  const chosenUrl = vtype === 'hifz' ? (l.videoHifz || '') : (l.videoFahm || l.videoSource || '');
   const parsed = parseVideoUrl(chosenUrl);
   let mediaEmbedHtml = '';
 
