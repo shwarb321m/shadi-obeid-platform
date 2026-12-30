@@ -1704,6 +1704,7 @@ function subsRows() {
       <td data-l="الجغرافيا"><div class="td-v">${ap ? `<span class="st ok">فعّال حتى ${fmtS(s.subs.phys)}</span>` : '<span class="muted">—</span>'}</div></td>
       <td class="td-act" data-l="إجراءات">
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <button type="button" class="btn wa xs" data-act="waStu" data-id="${s.id}">💬 تواصل واتساب</button>
           ${s.deviceFp ? `<button type="button" class="btn ghost xs" data-act="resetDev" data-id="${s.id}">فك الجهاز</button>` : ''}
           <button type="button" class="btn ghost xs" data-act="give" data-id="${s.id}">تمديد / تعديل</button>
           <button type="button" class="btn danger xs" data-act="stop" data-id="${s.id}">إيقاف الاشتراك</button>
@@ -1740,6 +1741,7 @@ function stuRows() {
       <td data-l="الجغرافيا"><div class="td-v">${cell(s, 'phys')}</div></td>
       <td class="td-act" data-l="إجراءات">
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <button type="button" class="btn wa xs" data-act="waStu" data-id="${s.id}">💬 تواصل واتساب</button>
           ${pendReq ? `<button type="button" class="btn okb xs" data-act="appr" data-id="${pendReq.id}">قبول الطلب (${esc(fmtAmt(pendReq.amount, pendReq.currency))}) ✓</button>` : ''}
           ${s.deviceFp ? `<button type="button" class="btn ghost xs" data-act="resetDev" data-id="${s.id}" title="السماح للطالب بالدخول من هاتف جديد">فك الجهاز</button>` : ''}
           ${active(s, 'math') || active(s, 'phys') ? `<button type="button" class="btn ghost xs" data-act="stop" data-id="${s.id}">إيقاف الاشتراك</button>` : `<button type="button" class="btn ghost xs" data-act="give" data-id="${s.id}">تفعيل العام</button>`}
@@ -1748,6 +1750,23 @@ function stuRows() {
       </td>
     </tr>`;
   }).join('');
+}
+
+function waStudentM(sid) {
+  const s = stu(Number(sid));
+  if (!s) return;
+  const waPh = formatWaPhone(s.phone);
+  const savedTpl = localStorage.getItem('SHADI_ADM_WA_TPL') || 'مرحباً {اسم الطالب}، معك منصة الأستاذ شادي عبيد: ';
+  openM(`<h3>💬 تواصل واتساب مع الطالب</h3>
+  <p class="muted" style="margin-bottom:12px"><b>${esc(s.name)}</b> · <span dir="ltr">${esc(s.phone || 'بدون رقم')}</span></p>
+  ${waPh ? `<form id="waStuF" class="form" data-id="${s.id}" autocomplete="off">
+    <label>الرسالة اليدوية
+      <textarea id="waStuMsg" rows="4" style="width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:15px;resize:vertical" required>${esc(savedTpl)}</textarea>
+      <small class="f-help">اكتب رسالتك بحرية. يمكنك كتابة <code>{اسم الطالب}</code> ليُستبدل تلقائياً باسم الطالب (${esc(s.name)}).</small>
+    </label>
+    <label class="chk" style="font-size:13.5px"><input id="waStuSaveTpl" type="checkbox" checked> حفظ هذا النص كقالب جاهز عند التواصل مع طلاب آخرين</label>
+    <button class="btn wa full">فتح واتساب وإرسال الرسالة الآن</button>
+  </form>` : `<div class="note bad">رقم جوال هذا الطالب غير صالح لفتح واتساب (<span dir="ltr">${esc(s.phone || 'فارغ')}</span>).</div><button type="button" class="btn ghost full" data-act="close">إغلاق</button>`}`);
 }
 
 function rAdminGate() {
@@ -3082,6 +3101,9 @@ document.addEventListener('click', async e => {
       }, 320);
       break;
     }
+    case 'waStu':
+      waStudentM(d.id);
+      break;
     case 'give': {
       const s = stu(Number(d.id));
       grant(s, 'both', 9);
@@ -3437,6 +3459,24 @@ document.addEventListener('submit', async e => {
   }
 
   // حفظ أو تحديث البريد الإلكتروني للطالب الحالي من نافذة «اشتراكي»
+  if (f.id === 'waStuF') {
+    const s = stu(Number(f.dataset.id));
+    if (!s) return;
+    const waPh = formatWaPhone(s.phone);
+    if (!waPh) { toast('رقم الطالب غير صالح لواتساب'); return; }
+    const rawMsg = ($('#waStuMsg').value || '').trim();
+    if (!rawMsg) { toast('يرجى كتابة نص الرسالة أولاً'); $('#waStuMsg').focus(); return; }
+    if ($('#waStuSaveTpl')?.checked) {
+      try { localStorage.setItem('SHADI_ADM_WA_TPL', rawMsg); } catch (_) {}
+    }
+    const finalMsg = rawMsg.replace(/\{اسم الطالب\}/g, s.name || '');
+    const waUrl = `https://wa.me/${waPh}?text=${encodeURIComponent(finalMsg)}`;
+    window.open(waUrl, '_blank', 'noopener');
+    closeM();
+    toast('✓ تم فتح محادثة واتساب مع ' + s.name);
+    return;
+  }
+
   if (f.id === 'editRevF') {
     const autoRev = S.requests.filter(r => r.st === 'ok' && r.at > Date.now() - 30 * DAY).reduce((a, r) => a + r.amount, 0);
     const desiredTotal = Math.max(0, Number(toEn($('#revTotalIn').value || '0')) || 0);
